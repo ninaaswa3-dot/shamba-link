@@ -1,0 +1,56 @@
+export interface CountyConfig {
+  code: string;
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+export const KENYA_COUNTIES: CountyConfig[] = [
+  { code: '01', name: 'Mombasa', lat: -4.0547, lng: 39.6636 },
+  { code: '02', name: 'Kwale', lat: -4.1750, lng: 39.4533 },
+  { code: '03', name: 'Kilifi', lat: -3.6300, lng: 39.8475 },
+  { code: '04', name: 'Tana River', lat: -1.5739, lng: 40.0333 },
+  { code: '05', name: 'Lamu', lat: -2.2717, lng: 40.9020 },
+  { code: '06', name: 'Taita-Taveta', lat: -3.5042, lng: 38.3686 },
+  { code: '07', name: 'Garissa', lat: -0.4578, lng: 39.6481 },
+  { code: '08', name: 'Wajir', lat: 1.7471, lng: 40.0573 },
+  { code: '09', name: 'Mandera', lat: 3.9366, lng: 41.8583 },
+  { code: '10', name: 'Marsabit', lat: 2.3333, lng: 37.9833 },
+  { code: '11', name: 'Isiolo', lat: 0.3542, lng: 37.5822 },
+  { code: '12', name: 'Meru', lat: 0.0461, lng: 37.6565 },
+  { code: '13', name: 'Tharaka-Nithi', lat: -0.3236, lng: 37.6533 },
+  { code: '14', name: 'Embu', lat: -0.5333, lng: 37.4500 },
+  { code: '15', name: 'Kitui', lat: -1.3667, lng: 38.0167 },
+  { code: '16', name: 'Machakos', lat: -1.5175, lng: 37.2619 },
+  { code: '17', name: 'Makueni', lat: -1.7833, lng: 37.6333 },
+  { code: '18', name: 'Nyandarua', lat: -0.2778, lng: 36.3681 },
+  { code: '19', name: 'Nyeri', lat: -0.4800, lng: 36.9500 },
+  { code: '20', name: 'Kirinyaga', lat: -0.4917, lng: 37.2833 },
+  { code: '21', name: 'Murang\'a', lat: -0.7167, lng: 37.1500 },
+  { code: '22', name: 'Kiambu', lat: -1.1667, lng: 36.8333 },
+  { code: '23', name: 'Turkana', lat: 3.1192, lng: 35.5997 },
+  { code: '24', name: 'West Pokot', lat: 1.2417, lng: 35.1056 },
+  { code: '25', name: 'Samburu', lat: 1.0967, lng: 36.6961 },
+  { code: '26', name: 'Trans Nzoia', lat: 1.0167, lng: 35.0000 },
+  { code: '27', name: 'Uasin Gishu', lat: 0.5143, lng: 35.2698 },
+  { code: '28', name: 'Elgeyo-Marakwet', lat: 0.6700, lng: 35.5086 },
+  { code: '29', name: 'Nandi', lat: 0.2000, lng: 35.1000 },
+  { code: '30', name: 'Baringo', lat: 0.4867, lng: 35.7408 },
+  { code: '31', name: 'Laikipia', lat: 0.0167, lng: 36.7500 },
+  { code: '32', name: 'Nakuru', lat: -0.3031, lng: 36.0800 },
+  { code: '33', name: 'Narok', lat: -1.0833, lng: 35.8667 },
+  { code: '34', name: 'Kajiado', lat: -1.8500, lng: 36.7833 },
+  { code: '35', name: 'Kericho', lat: -0.3667, lng: 35.2833 },
+  { code: '36', name: 'Bomet', lat: -0.7833, lng: 35.3333 },
+  { code: '37', name: 'Kakamega', lat: 0.2833, lng: 34.7500 },
+  { code: '38', name: 'Vihiga', lat: 0.0833, lng: 34.7167 },
+  { code: '39', name: 'Bungoma', lat: 0.5667, lng: 34.5667 },
+  { code: '40', name: 'Busia', lat: 0.4600, lng: 34.1000 },
+  { code: '41', name: 'Siaya', lat: 0.0667, lng: 34.2833 },
+  { code: '42', name: 'Kisumu', lat: -0.1022, lng: 34.7617 },
+  { code: '43', name: 'Homa Bay', lat: -0.5250, lng: 34.4583 },
+  { code: '44', name: 'Migori', lat: -1.0667, lng: 34.4667 },
+  { code: '45', name: 'Kisii', lat: -0.6833, lng: 34.7667 },
+  { code: '46', name: 'Nyamira', lat: -0.6500, lng: 34.9333 },
+  { code: '47', name: 'Nairobi City', lat: -1.2864, lng: 36.8172 }
+];

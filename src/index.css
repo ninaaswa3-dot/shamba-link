@@ -1,0 +1,765 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary: #020306;
+  --bg-secondary: #080a0f;
+  --bg-card: linear-gradient(135deg, rgba(8, 10, 15, 0.82) 0%, rgba(2, 3, 6, 0.72) 100%);
+  --bg-card-raw: rgba(8, 10, 15, 0.8);
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --border-color: rgba(255, 255, 255, 0.05);
+  --border-color-glow: rgba(255, 255, 255, 0.08);
+  --input-bg: rgba(17, 24, 39, 0.6);
+  --input-focus-bg: rgba(17, 24, 39, 0.85);
+  --blueprint-color: rgba(255, 255, 255, 0.009);
+  --radial-glow-1: rgba(16, 185, 129, 0.04);
+  --radial-glow-2: rgba(5, 150, 105, 0.02);
+  --radial-glow-3: rgba(37, 99, 235, 0.03);
+
+  /* Earthy agricultural palette — for landing page & marketing surfaces */
+  --soil: #2B2320;
+  --soil-deep: #1D1714;
+  --parchment: #F7F1E4;
+  --leaf: #4C7A52;
+  --clay: #B54A32;
+  --clay-bright: #c9552f;
+  --maize: #E3A857;
+  --water: #3E6E8E;
+
+  /* Craft easing curves */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+
+  /* Typography families */
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-sans: 'Manrope', 'Outfit', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Premium shadow tokens */
+  --shadow-glass: 0 24px 48px -24px rgba(0,0,0,0.55), 0 1px 0 0 rgba(247,241,228,0.14) inset, 0 0 0 1px rgba(247,241,228,0.06);
+  --shadow-glow-clay: 0 0 0 1px rgba(181,74,50,0.25), 0 12px 32px -8px rgba(181,74,50,0.35);
+}
+
+:root.light {
+  --bg-primary: #f4f6f9;
+  --bg-secondary: #ffffff;
+  --bg-card: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+  --bg-card-raw: rgba(255, 255, 255, 0.9);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --border-color: rgba(15, 23, 42, 0.1);
+  --border-color-glow: rgba(15, 23, 42, 0.15);
+  --input-bg: #ffffff;
+  --input-focus-bg: #f8fafc;
+  --blueprint-color: rgba(15, 23, 42, 0.03);
+  --radial-glow-1: rgba(16, 185, 129, 0.06);
+  --radial-glow-2: rgba(5, 150, 105, 0.04);
+  --radial-glow-3: rgba(37, 99, 235, 0.05);
+}
+
+@layer base {
+  body {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    background-image: 
+      radial-gradient(at 0% 0%, var(--radial-glow-1) 0px, transparent 50%), 
+      radial-gradient(at 50% 0%, var(--radial-glow-2) 0px, transparent 50%), 
+      radial-gradient(at 100% 0%, var(--radial-glow-3) 0px, transparent 50%);
+    background-attachment: fixed;
+  }
+}
+
+/* Dynamic Blueprint Mesh Grid Background Overlay */
+.blueprint-grid {
+  position: fixed;
+  inset: 0;
+  background-size: 32px 32px;
+  background-image: 
+    linear-gradient(to right, var(--blueprint-color) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--blueprint-color) 1px, transparent 1px);
+  mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 30%, transparent 100%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Premium Obsidian Glassmorphism Cards */
+.glass-panel {
+  background: var(--bg-card);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid var(--border-color);
+  border-top-color: var(--border-color-glow);
+  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* Glowing Border SaaS Cards (glowing gradient borders on hover) */
+.premium-card {
+  position: relative;
+  background: var(--bg-card);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border: 1px solid var(--border-color);
+  border-radius: 1.5rem;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.premium-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.5rem;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 50%, rgba(16, 185, 129, 0.06) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.premium-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(16, 185, 129, 0.22);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3), 0 0 25px rgba(16, 185, 129, 0.08);
+}
+
+.premium-card:hover::before {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.35) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(5, 150, 105, 0.4) 100%);
+}
+
+.glass-panel-hover:hover {
+  transform: translateY(-4px);
+  border-color: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 12px 40px 0 rgba(16, 185, 129, 0.08), 0 0 1px 1px rgba(16, 185, 129, 0.1) inset;
+}
+
+/* Glass Variant - Emerald Green */
+.glass-panel-green {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.08) 0%, rgba(6, 78, 59, 0.02) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(16, 185, 129, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(4, 120, 87, 0.1);
+}
+
+/* Glass Variant - Amber/Gold */
+.glass-panel-amber {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.08) 0%, rgba(120, 53, 4, 0.02) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(245, 158, 11, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(180, 83, 9, 0.08);
+}
+
+/* Glass Variant - Rose/Red */
+.glass-panel-rose {
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.08) 0%, rgba(159, 18, 57, 0.02) 100%);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(244, 63, 94, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(190, 24, 74, 0.08);
+}
+
+/* Glowing Neon Utilities */
+.neon-glow-green {
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+}
+
+.neon-glow-amber {
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+}
+
+.text-glow-green {
+  text-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+}
+
+.text-glow-amber {
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+}
+
+/* Premium Inputs */
+.premium-input {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
+  outline: none;
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.premium-input:focus {
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.15), 0 0 0 1px rgba(16, 185, 129, 0.2);
+  background: var(--input-focus-bg);
+}
+
+/* Micro-animations */
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% {
+    opacity: 0.4;
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+  }
+  50% {
+    opacity: 0.85;
+    box-shadow: 0 0 25px rgba(16, 185, 129, 0.4);
+  }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 3s infinite ease-in-out;
+}
+
+/* Orbiting Ambient Background Keyframes */
+@keyframes ambient-orbit-1 {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  33% {
+    transform: translate(30px, -50px) scale(1.15);
+  }
+  66% {
+    transform: translate(-20px, 20px) scale(0.9);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+@keyframes ambient-orbit-2 {
+  0% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(-40px, 40px) scale(0.85);
+  }
+  100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+}
+
+.animate-ambient-1 {
+  animation: ambient-orbit-1 20s infinite ease-in-out;
+}
+
+.animate-ambient-2 {
+  animation: ambient-orbit-2 25s infinite ease-in-out;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020306;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.15);
+  border-radius: 9999px;
+  border: 1px solid rgba(2, 3, 6, 0.5);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.35);
+}
+
+/* M-Pesa Smartphone Phone Screen Layout */
+.phone-mockup {
+  border: 12px solid #1e293b;
+  border-radius: 3rem;
+  background-color: #030712;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 50px 0 rgba(16, 185, 129, 0.08);
+  position: relative;
+}
+
+.phone-notch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 20px;
+  background-color: #1e293b;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+  z-index: 10;
+}
+
+/* Leaflet Dark Glassmorphic Custom Skin */
+.leaflet-popup-content-wrapper {
+  background: rgba(8, 10, 15, 0.96) !important;
+  backdrop-filter: blur(32px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 1.25rem !important;
+  color: #f3f4f6 !important;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.85) !important;
+}
+
+.leaflet-popup-tip {
+  background: rgba(8, 10, 15, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+}
+
+.custom-map-pin {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.custom-map-pin-mini {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Premium Escrow Receipt Graphic Card */
+.receipt-card {
+  background: radial-gradient(circle at top left, #0e1726, #030712);
+  border: 1px dashed rgba(255, 255, 255, 0.15);
+  position: relative;
+}
+
+.receipt-card::before, .receipt-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-size: 12px 4px;
+}
+
+.receipt-card::before {
+  top: -4px;
+  background-image: linear-gradient(135deg, transparent 75%, #0e1726 75%), linear-gradient(45deg, #0e1726 25%, transparent 25%);
+}
+
+.receipt-card::after {
+  bottom: -4px;
+  background-image: linear-gradient(315deg, transparent 75%, #030712 75%), linear-gradient(225deg, #030712 25%, transparent 25%);
+}
+
+/* Text glow utilities */
+.text-glow-rose {
+  text-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+}
+
+.text-glow-emerald {
+  text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+}
+
+/* Glass Tabs & Floating badges */
+.glass-tab {
+  background: rgba(17, 24, 39, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  transition: all 0.3s ease;
+}
+
+.glass-tab-active {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.05));
+  border-color: rgba(16, 185, 129, 0.25);
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.05);
+}
+
+/* Background Animated Gradient Mesh grid */
+@keyframes ambient-glow {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg) scale(1);
+  }
+  50% {
+    transform: translate(40px, -60px) rotate(180deg) scale(1.2);
+  }
+}
+
+.animate-ambient-slow {
+  animation: ambient-glow 30s infinite ease-in-out;
+}
+
+/* Slide Drawer transition classes */
+.drawer-backdrop {
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+}
+
+/* Typography styles */
+.font-black-tracking {
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+
+/* Accessibility & Readability Scaling overrides */
+body {
+  font-size: 14px !important;
+}
+
+/* Override all tiny text styles to be at least 12px (text-xs) */
+.text-\[8px\], 
+.text-\[9px\], 
+.text-\[10px\], 
+.text-\[11px\], 
+.text-\[8\.5px\], 
+.text-\[9\.5px\],
+.text-\[10px\] {
+  font-size: 12px !important;
+}
+
+/* All primary buttons / touch targets must be at least 44px high for outdoor usage */
+button, 
+input[type="submit"], 
+input[type="button"], 
+select.premium-input {
+  min-height: 44px;
+}
+
+/* Bright Outdoor Sunlight High Contrast overrides */
+.light {
+  --text-secondary: #0f172a !important;
+  --text-muted: #1e293b !important;
+  --bg-primary: #ffffff !important;
+  --bg-secondary: #f8fafc !important;
+}
+
+.light .text-neutral-400,
+.light .text-neutral-450,
+.light .text-neutral-455,
+.light .text-neutral-500,
+.light .text-neutral-600 {
+  color: #1e293b !important;
+}
+
+.light .text-emerald-450,
+.light .text-emerald-455 {
+  color: #047857 !important;
+}
+
+.light .glass-panel {
+  box-shadow: 0 4px 20px 0 rgba(0, 0, 0, 0.08) !important;
+  border-color: rgba(15, 23, 42, 0.15) !important;
+}
+
+/* ============================================================
+   EARTHY DESIGN SYSTEM — adapted from friend's "Harvest Ledger"
+   grain overlay, craft animations, glass shine card, landing
+   theme, and reduced-motion accessibility
+   ============================================================ */
+
+/* Grain Texture Overlay — organic tactile feel */
+.grain-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Shine sweep animation for GlassShineCard */
+@keyframes shine {
+  0% { transform: translateX(-130%) skewX(-12deg); }
+  100% { transform: translateX(230%) skewX(-12deg); }
+}
+
+/* Staggered entrance animation */
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(16px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Skeleton shimmer for loading placeholders */
+@keyframes shimmer {
+  0% { background-position: -300px 0; }
+  100% { background-position: 300px 0; }
+}
+
+/* Silo urgency pulse */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* GlassShineCard base glass styling */
+.glass-shine-card {
+  background: linear-gradient(135deg, rgba(8, 10, 15, 0.75) 0%, rgba(2, 3, 6, 0.65) 100%);
+}
+
+/* Skeleton image shimmer */
+.skeleton-img {
+  background: linear-gradient(100deg, #181310 30%, #241d1a 45%, #181310 60%);
+  background-size: 300px 100%;
+  animation: shimmer 2.4s ease-in-out infinite;
+}
+
+/* ============================================================
+   LANDING PAGE EARTHY THEME
+   Applied via .landing-earthy class on the landing page root.
+   Transforms the dark tech-green landing into a warm
+   agricultural palette while keeping the inner platform green.
+   ============================================================ */
+
+.landing-earthy {
+  background:
+    radial-gradient(1200px 600px at 15% -10%, rgba(181,74,50,0.10), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(227,168,87,0.06), transparent 55%),
+    var(--soil);
+  color: var(--parchment);
+}
+
+.landing-earthy ::selection {
+  background: var(--maize);
+  color: var(--soil-deep);
+}
+
+/* Landing earthy scrollbar */
+.landing-earthy::-webkit-scrollbar { width: 10px; }
+.landing-earthy::-webkit-scrollbar-thumb {
+  background: rgba(247,241,228,0.16);
+  border-radius: 999px;
+  border: 2px solid var(--soil);
+}
+.landing-earthy::-webkit-scrollbar-thumb:hover {
+  background: rgba(227,168,87,0.35);
+}
+
+/* Landing earthy glass cards */
+.landing-earthy .glass-shine-card {
+  background: linear-gradient(135deg, rgba(43,35,32,0.65) 0%, rgba(29,23,20,0.55) 100%);
+}
+
+/* Landing earthy premium cards */
+.landing-earthy .premium-card {
+  background: linear-gradient(135deg, rgba(43,35,32,0.6) 0%, rgba(29,23,20,0.5) 100%);
+}
+
+.landing-earthy .premium-card:hover {
+  border-color: rgba(227,168,87,0.3);
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3), 0 0 25px rgba(227,168,87,0.08);
+}
+
+.landing-earthy .premium-card:hover::before {
+  background: linear-gradient(135deg, rgba(227,168,87,0.3) 0%, rgba(181,74,50,0.15) 50%, rgba(227,168,87,0.25) 100%);
+}
+
+/* Focus ring for earthy theme */
+.landing-earthy .sl-focusable:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--soil), 0 0 0 4.5px var(--maize);
+  border-radius: 10px;
+}
+
+/* ============================================================
+   MARQUEE — horizontal auto-scroll for activity tickers
+   ============================================================ */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ============================================================
+   AURORA MESH — cinematic morphing gradient background
+   ============================================================ */
+@keyframes aurora-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.6; }
+  33% { transform: translate(40px, -60px) scale(1.15); opacity: 0.8; }
+  66% { transform: translate(-30px, 30px) scale(0.9); opacity: 0.5; }
+}
+@keyframes aurora-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.5; }
+  40% { transform: translate(-50px, 40px) scale(1.2); opacity: 0.7; }
+  80% { transform: translate(30px, -20px) scale(0.85); opacity: 0.4; }
+}
+@keyframes aurora-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  50% { transform: translate(20px, 50px) scale(1.1); opacity: 0.6; }
+}
+.aurora-orb-1 { animation: aurora-1 18s ease-in-out infinite; }
+.aurora-orb-2 { animation: aurora-2 25s ease-in-out infinite; }
+.aurora-orb-3 { animation: aurora-3 32s ease-in-out infinite; }
+
+/* ============================================================
+   DEMAND HEAT — live buyer activity indicators
+   ============================================================ */
+@keyframes heat-pulse-hot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+}
+@keyframes heat-pulse-warm {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(245,158,11,0); }
+}
+.demand-hot { animation: heat-pulse-hot 2s infinite; }
+.demand-warm { animation: heat-pulse-warm 2.5s infinite; }
+
+/* ============================================================
+   ACTIVITY FEED — slide-in from left per item
+   ============================================================ */
+@keyframes slideInLeft {
+  0% { opacity: 0; transform: translateX(-16px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+.activity-item {
+  animation: slideInLeft 0.35s var(--ease-out) both;
+}
+
+/* ============================================================
+   FLOAT-UP ENTRANCE — scroll reveal
+   ============================================================ */
+@keyframes floatUpReveal {
+  0% { opacity: 0; transform: translateY(24px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  animation: floatUpReveal 0.6s var(--ease-out) both;
+}
+.reveal-delay-1 { animation-delay: 0.1s; }
+.reveal-delay-2 { animation-delay: 0.2s; }
+.reveal-delay-3 { animation-delay: 0.3s; }
+.reveal-delay-4 { animation-delay: 0.4s; }
+
+/* ============================================================
+   TEXT SHIMMER — metallic moving gradient on text
+   ============================================================ */
+@keyframes shimmer-text {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+.text-shimmer {
+  background: linear-gradient(90deg, var(--maize) 0%, #fff8e8 40%, var(--maize) 60%, #f4c36a 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shimmer-text 4s linear infinite;
+}
+
+/* ============================================================
+   STEP PROGRESS BAR — animated gradient fill
+   ============================================================ */
+@keyframes progressStripe {
+  0% { background-position: 0 0; }
+  100% { background-position: 40px 0; }
+}
+.step-progress-fill {
+  background: linear-gradient(
+    90deg,
+    rgba(76,122,82,0.8) 0%,
+    rgba(16,185,129,0.9) 50%,
+    rgba(76,122,82,0.8) 100%
+  );
+  background-size: 40px 100%;
+  animation: progressStripe 1.5s linear infinite;
+  transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ============================================================
+   CONFETTI — publish celebration
+   ============================================================ */
+@keyframes confettifall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+.confetti-piece {
+  position: fixed;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 9999;
+  animation: confettifall 3s ease-in forwards;
+}
+
+/* ============================================================
+   SPARKLINE — mini trend charts inside metric cards
+   ============================================================ */
+.sparkline-svg {
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 1px 4px rgba(0,0,0,0.3));
+}
+
+/* ============================================================
+   LIVE DOT — pulsing status indicator
+   ============================================================ */
+@keyframes live-ping {
+  0% { transform: scale(1); opacity: 0.75; }
+  70% { transform: scale(2.2); opacity: 0; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+.live-dot {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.live-dot::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: live-ping 1.8s cubic-bezier(0,0,0.2,1) infinite;
+  opacity: 0;
+}
+
+/* ============================================================
+   GLASS SHIMMER CARD — surface scan-line
+   ============================================================ */
+@keyframes scan-stripe {
+  0% { transform: translateX(-100%) skewX(-15deg); }
+  100% { transform: translateX(300%) skewX(-15deg); }
+}
+.glass-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%);
+  animation: scan-stripe 6s ease-in-out infinite;
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* ============================================================
+   ACCESSIBILITY — prefers-reduced-motion
+   Disables all animations for users who prefer reduced motion.
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

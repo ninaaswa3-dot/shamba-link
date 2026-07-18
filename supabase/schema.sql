@@ -1,0 +1,388 @@
+-- Enable UUID generation extension
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+-- PROFILES TABLE
+CREATE TABLE profiles (
+  id UUID REFERENCES auth.users ON DELETE CASCADE PRIMARY KEY,
+  full_name TEXT NOT NULL,
+  phone_number TEXT UNIQUE NOT NULL,
+  county TEXT NOT NULL,
+  role TEXT DEFAULT 'buyer' CHECK (role IN ('buyer', 'farmer', 'b2b_buyer', 'admin', 'sandbox')),
+  verified_status BOOLEAN DEFAULT false,
+  balance NUMERIC NOT NULL DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- FARMER PROFILES (Extended Metadata)
+CREATE TABLE farmer_profiles (
+  user_id UUID REFERENCES profiles(id) ON DELETE CASCADE PRIMARY KEY,
+  farm_name TEXT NOT NULL,
+  bio TEXT,
+  categories TEXT[],
+  rating_avg NUMERIC DEFAULT 0,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- LISTINGS TABLE
+CREATE TABLE listings (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  farmer_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  price NUMERIC NOT NULL CHECK (price > 0),
+  unit TEXT NOT NULL, -- e.g., 'piece', 'kg', 'litter'
+  quantity INTEGER NOT NULL CHECK (quantity >= 0),
+  listing_type TEXT NOT NULL CHECK (listing_type IN ('standard', 'project')),
+  image_url TEXT,
+  status TEXT DEFAULT 'pending_payment' CHECK (status IN ('pending_payment', 'active', 'sold', 'expired')),
+  ready_date DATE,
+  deposit_percentage NUMERIC CHECK (deposit_percentage >= 0 AND deposit_percentage <= 100),
+  county TEXT,
+  location_name TEXT,
+  latitude NUMERIC,
+  longitude NUMERIC,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- PROJECTS TABLE (Forward-selling batches - Retained for compatibility)
+CREATE TABLE projects (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  farmer_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  title TEXT NOT NULL,
+  description TEXT,
+  total_units INTEGER NOT NULL CHECK (total_units > 0),
+  available_units INTEGER NOT NULL CHECK (available_units >= 0),
+  price_per_unit NUMERIC NOT NULL CHECK (price_per_unit > 0),
+  deposit_percentage NUMERIC NOT NULL CHECK (deposit_percentage > 0 AND deposit_percentage <= 100),
+  ready_date DATE NOT NULL,
+  image_url TEXT,
+  status TEXT DEFAULT 'active' CHECK (status IN ('active', 'fully_booked', 'completed', 'cancelled')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- RESERVATIONS TABLE (Refactored project_id to point to listings)
+CREATE TABLE reservations (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  project_id UUID REFERENCES listings(id) ON DELETE CASCADE NOT NULL,
+  buyer_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  units INTEGER NOT NULL CHECK (units > 0),
+  amount_paid NUMERIC NOT NULL,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'confirmed', 'fulfilled', 'cancelled')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- ORDERS TABLE
+CREATE TABLE orders (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  buyer_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  listing_id UUID REFERENCES listings(id) ON DELETE CASCADE NOT NULL,
+  units INTEGER NOT NULL CHECK (units > 0),
+  total_amount NUMERIC NOT NULL,
+  commission_split NUMERIC,
+  fulfillment_state TEXT DEFAULT 'pending' CHECK (fulfillment_state IN ('pending', 'shipped', 'delivered', 'disputed')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- PAYMENTS LEDGER
+CREATE TABLE listing_payments (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  listing_id UUID REFERENCES listings(id) ON DELETE CASCADE NOT NULL,
+  phone_number TEXT NOT NULL,
+  amount NUMERIC NOT NULL,
+  mpesa_receipt TEXT UNIQUE,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'success', 'failed')),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- B2B RFQS TABLE
+CREATE TABLE rfqs (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  buyer_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  product TEXT NOT NULL,
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  unit TEXT NOT NULL,
+  frequency TEXT NOT NULL CHECK (frequency IN ('once', 'weekly', 'monthly')),
+  max_price NUMERIC NOT NULL CHECK (max_price > 0),
+  county TEXT NOT NULL,
+  description TEXT,
+  status TEXT DEFAULT 'open' CHECK (status IN ('open', 'closed')) NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+-- B2B RFQ OFFERS TABLE
+CREATE TABLE rfq_offers (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  rfq_id UUID REFERENCES rfqs(id) ON DELETE CASCADE NOT NULL,
+  farmer_id UUID REFERENCES profiles(id) ON DELETE CASCADE NOT NULL,
+  price_per_unit NUMERIC NOT NULL CHECK (price_per_unit > 0),
+  delivery_lead_days INTEGER NOT NULL CHECK (delivery_lead_days >= 0),
+  notes TEXT,
+  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')) NOT NULL,
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
+);
+
+
+-- ROW LEVEL SECURITY (RLS) POLICIES
+ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE farmer_profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE listings ENABLE ROW LEVEL SECURITY;
+ALTER TABLE projects ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reservations ENABLE ROW LEVEL SECURITY;
+ALTER TABLE orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE listing_payments ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rfqs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rfq_offers ENABLE ROW LEVEL SECURITY;
+
+-- 1. Profiles Policies
+CREATE POLICY "Public profiles are viewable by everyone" ON profiles FOR SELECT USING (true);
+CREATE POLICY "Users can update their own profile" ON profiles FOR UPDATE USING (auth.uid() = id);
+
+-- 2. Listings & Projects Policies
+CREATE POLICY "Anyone can view active listings" ON listings FOR SELECT USING (status = 'active');
+CREATE POLICY "Farmers can insert their own listings" ON listings FOR INSERT WITH CHECK (auth.uid() = farmer_id);
+CREATE POLICY "Farmers can update their own listings" ON listings FOR UPDATE USING (auth.uid() = farmer_id);
+
+CREATE POLICY "Anyone can view active projects" ON projects FOR SELECT USING (status != 'cancelled');
+CREATE POLICY "Farmers can insert their own projects" ON projects FOR INSERT WITH CHECK (auth.uid() = farmer_id);
+CREATE POLICY "Farmers can update their own projects" ON projects FOR UPDATE USING (auth.uid() = farmer_id);
+
+-- 3. Farmer Profiles Policies
+CREATE POLICY "Farmer profiles are viewable by everyone" ON farmer_profiles FOR SELECT USING (true);
+CREATE POLICY "Users can insert their own farmer profile" ON farmer_profiles FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update their own farmer profile" ON farmer_profiles FOR UPDATE USING (auth.uid() = user_id);
+
+-- 4. Reservations Policies
+CREATE POLICY "Users can view their own reservations or reservations for their projects" ON reservations
+    FOR SELECT USING (
+      auth.uid() = buyer_id OR 
+      EXISTS (
+        SELECT 1 FROM listings 
+        WHERE listings.id = reservations.project_id 
+          AND listings.farmer_id = auth.uid()
+      )
+    );
+
+CREATE POLICY "Buyers can insert their own reservations" ON reservations
+    FOR INSERT WITH CHECK (auth.uid() = buyer_id);
+
+CREATE POLICY "Buyers or project owners can update reservations" ON reservations
+    FOR UPDATE USING (
+      auth.uid() = buyer_id OR 
+      EXISTS (
+        SELECT 1 FROM listings 
+        WHERE listings.id = reservations.project_id 
+          AND listings.farmer_id = auth.uid()
+      )
+    );
+
+-- 5. Orders Policies
+CREATE POLICY "Users can view their own orders or orders for their listings" ON orders
+    FOR SELECT USING (
+      auth.uid() = buyer_id OR 
+      EXISTS (
+        SELECT 1 FROM listings 
+        WHERE listings.id = orders.listing_id 
+          AND listings.farmer_id = auth.uid()
+      )
+    );
+
+CREATE POLICY "Buyers can insert their own orders" ON orders
+    FOR INSERT WITH CHECK (auth.uid() = buyer_id);
+
+CREATE POLICY "Buyers or listing owners can update orders" ON orders
+    FOR UPDATE USING (
+      auth.uid() = buyer_id OR 
+      EXISTS (
+        SELECT 1 FROM listings 
+        WHERE listings.id = listing_id 
+          AND listings.farmer_id = auth.uid()
+      )
+    );
+
+-- 6. Listing Payments Policies
+CREATE POLICY "Farmers can view payments for their own listings" ON listing_payments
+    FOR SELECT USING (
+      EXISTS (
+        SELECT 1 FROM listings 
+        WHERE listings.id = listing_payments.listing_id 
+          AND listings.farmer_id = auth.uid()
+      )
+    );
+
+CREATE POLICY "Farmers can insert payments for their own listings" ON listing_payments
+    FOR INSERT WITH CHECK (
+      EXISTS (
+        SELECT 1 FROM listings 
+        WHERE listings.id = listing_id 
+          AND listings.farmer_id = auth.uid()
+      )
+    );
+
+CREATE POLICY "Farmers can update payments for their own listings" ON listing_payments
+    FOR UPDATE USING (
+      EXISTS (
+        SELECT 1 FROM listings 
+        WHERE listings.id = listing_id 
+          AND listings.farmer_id = auth.uid()
+      )
+    );
+
+-- 7. RFQs Policies
+CREATE POLICY "RFQs are viewable by everyone" ON rfqs FOR SELECT USING (true);
+CREATE POLICY "Buyers can insert their own rfqs" ON rfqs FOR INSERT WITH CHECK (auth.uid() = buyer_id);
+CREATE POLICY "Buyers can update their own rfqs" ON rfqs FOR UPDATE USING (auth.uid() = buyer_id);
+
+-- 8. RFQ Offers Policies
+CREATE POLICY "Farmers and RFQ buyers can view offers" ON rfq_offers
+    FOR SELECT USING (
+      auth.uid() = farmer_id OR 
+      EXISTS (
+        SELECT 1 FROM rfqs 
+        WHERE rfqs.id = rfq_offers.rfq_id 
+          AND rfqs.buyer_id = auth.uid()
+      )
+    );
+
+CREATE POLICY "Farmers can insert their own offers" ON rfq_offers
+    FOR INSERT WITH CHECK (auth.uid() = farmer_id);
+
+CREATE POLICY "Farmers and RFQ buyers can update offers" ON rfq_offers
+    FOR UPDATE USING (
+      auth.uid() = farmer_id OR 
+      EXISTS (
+        SELECT 1 FROM rfqs 
+        WHERE rfqs.id = rfq_offers.rfq_id 
+          AND rfqs.buyer_id = auth.uid()
+      )
+    );
+
+
+-- AUTOMATIONS & FUNCTIONS
+
+-- Payment Activations Automations
+CREATE OR REPLACE FUNCTION activate_listing_on_payment()
+RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.status = 'success' THEN
+    UPDATE listings SET status = 'active' WHERE id = NEW.listing_id;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER on_successful_payment
+AFTER UPDATE ON listing_payments
+FOR EACH ROW
+WHEN (NEW.status = 'success' AND OLD.status != 'success')
+EXECUTE FUNCTION activate_listing_on_payment();
+
+
+-- Atomic Reservation Procedures (Overloaded)
+
+-- Overload A: Basic fields spec
+CREATE OR REPLACE FUNCTION reserve_project_units_atomic(
+  _project_id UUID,
+  _buyer_id UUID,
+  _units INT,
+  _amount_paid NUMERIC
+)
+RETURNS VOID AS $$
+DECLARE
+  current_quantity INT;
+  current_status TEXT;
+  farmer_id_var UUID;
+  commission_fee NUMERIC;
+BEGIN
+  SELECT quantity, status, farmer_id
+  INTO current_quantity, current_status, farmer_id_var
+  FROM listings
+  WHERE id = _project_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Listing (project) not found for ID %', _project_id;
+  END IF;
+
+  IF current_status != 'active' THEN
+    RAISE EXCEPTION 'Listing is not active (current status: %)', current_status;
+  END IF;
+
+  IF current_quantity < _units THEN
+    RAISE EXCEPTION 'Not enough units available: requested %, available %', _units, current_quantity;
+  END IF;
+
+  UPDATE listings
+  SET quantity = quantity - _units,
+      status = CASE WHEN (quantity - _units) = 0 THEN 'sold' ELSE status END
+  WHERE id = _project_id;
+
+  INSERT INTO reservations (project_id, buyer_id, units, amount_paid, status)
+  VALUES (_project_id, _buyer_id, _units, _amount_paid, 'confirmed');
+
+  commission_fee := ROUND(_amount_paid * 0.05);
+  
+  UPDATE profiles
+  SET balance = COALESCE(balance, 0) - commission_fee
+  WHERE id = farmer_id_var;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- Overload B: Frontend-compatible spec
+CREATE OR REPLACE FUNCTION reserve_project_units_atomic(
+  p_listing_id UUID,
+  p_units INT,
+  p_buyer_id UUID,
+  p_commission_rate NUMERIC DEFAULT 0.05
+)
+RETURNS VOID AS $$
+DECLARE
+  listing_price NUMERIC;
+  listing_deposit NUMERIC;
+  calculated_amount_paid NUMERIC;
+  calculated_commission NUMERIC;
+  farmer_id_var UUID;
+  current_quantity INT;
+  current_status TEXT;
+BEGIN
+  SELECT quantity, status, price, deposit_percentage, farmer_id
+  INTO current_quantity, current_status, listing_price, listing_deposit, farmer_id_var
+  FROM listings
+  WHERE id = p_listing_id
+  FOR UPDATE;
+
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Listing not found for ID %', p_listing_id;
+  END IF;
+
+  IF current_status != 'active' THEN
+    RAISE EXCEPTION 'Listing is not active (current status: %)', current_status;
+  END IF;
+
+  IF current_quantity < p_units THEN
+    RAISE EXCEPTION 'Not enough units available: requested %, available %', p_units, current_quantity;
+  END IF;
+
+  calculated_amount_paid := ROUND(listing_price * p_units * (COALESCE(listing_deposit, 20.0) / 100.0));
+
+  UPDATE listings
+  SET quantity = quantity - p_units,
+      status = CASE WHEN (quantity - p_units) = 0 THEN 'sold' ELSE status END
+  WHERE id = p_listing_id;
+
+  INSERT INTO reservations (project_id, buyer_id, units, amount_paid, status)
+  VALUES (p_listing_id, p_buyer_id, p_units, calculated_amount_paid, 'confirmed');
+
+  calculated_commission := ROUND(calculated_amount_paid * p_commission_rate);
+
+  UPDATE profiles
+  SET balance = COALESCE(balance, 0) - calculated_commission
+  WHERE id = farmer_id_var;
+END;
+$$ LANGUAGE plpgsql;
+
+-- MIGRATION UPGRADE FOR LOCATION FIELDS
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS county TEXT;
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS location_name TEXT;
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS latitude NUMERIC;
+ALTER TABLE listings ADD COLUMN IF NOT EXISTS longitude NUMERIC;
