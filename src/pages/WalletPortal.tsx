@@ -3,9 +3,10 @@ import { useAppStore } from '../store/useAppStore';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Landmark, ShieldCheck, DollarSign, ArrowUpRight, ArrowDownRight, Clock, 
-  CheckCircle, FileText, Download, Play, ShieldAlert, Sliders, Receipt, X
+  CheckCircle, FileText, Download, Play, ShieldAlert, Receipt, X
 } from 'lucide-react';
 import ConfirmModal from '../components/ConfirmModal';
+import { PageHeader, KpiRow, WorkspaceSection } from '../components/workspace';
 
 export default function WalletPortal() {
   const currentUserId = useAppStore((state) => state.currentUserId);
@@ -50,118 +51,115 @@ export default function WalletPortal() {
   const compPlatformFee = Math.round(compTotal * 0.05);
 
   return (
-    <div className="space-y-6 text-white select-none animate-in fade-in duration-500">
-      
-      {/* Overview Dashboard Blocks */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        
-        <div className="premium-card p-5 space-y-2">
-          <div className="flex items-center space-x-2 text-emerald-400">
-            <Landmark className="w-5 h-5" />
-            <span className="text-[10px] font-black uppercase tracking-wider">Locked in Escrow</span>
-          </div>
-          <h4 className="text-3xl font-black text-white">KES {totalLocked.toLocaleString()}</h4>
-          <p className="text-[9px] text-neutral-450 font-bold">Funds held securely in Safaricom Sandbox</p>
-        </div>
+    <div className="text-white select-none animate-in fade-in duration-500">
 
-        <div className="premium-card p-5 space-y-2">
-          <div className="flex items-center space-x-2 text-emerald-450">
-            <CheckCircle className="w-5 h-5" />
-            <span className="text-[10px] font-black uppercase tracking-wider">Released Payouts</span>
-          </div>
-          <h4 className="text-3xl font-black text-white">KES {totalReleased.toLocaleString()}</h4>
-          <p className="text-[9px] text-neutral-450 font-bold">Successfully completed splits</p>
-        </div>
+      <PageHeader
+        title="Digital Wallet"
+        subtitle="Escrow accounts, payouts, and M-Pesa activity"
+        icon={Landmark}
+      />
 
-        <div className="premium-card p-5 space-y-2">
-          <div className="flex items-center space-x-2 text-emerald-450">
-            <DollarSign className="w-5 h-5" />
-            <span className="text-[10px] font-black uppercase tracking-wider">My Wallet Balance</span>
-          </div>
-          <h4 className="text-3xl font-black text-emerald-400 text-glow-green">
-            KES {Math.max(0, Math.round(activeProfile.balance || 0)).toLocaleString()}
-          </h4>
-          <p className="text-[9px] text-neutral-455 font-bold">Cleared funds ready for M-Pesa cashout</p>
-        </div>
-
-      </div>
+      <KpiRow
+        stats={[
+          {
+            icon: Landmark,
+            label: 'Locked in Escrow',
+            value: `KES ${totalLocked.toLocaleString()}`,
+            hint: 'Held in Safaricom Sandbox',
+            tone: 'warning',
+          },
+          {
+            icon: CheckCircle,
+            label: 'Released Payouts',
+            value: `KES ${totalReleased.toLocaleString()}`,
+            hint: 'Successfully completed splits',
+            tone: 'success',
+          },
+          {
+            icon: DollarSign,
+            label: 'My Wallet Balance',
+            value: `KES ${Math.max(0, Math.round(activeProfile.balance || 0)).toLocaleString()}`,
+            hint: 'Ready for M-Pesa cashout',
+            tone: 'success',
+          },
+        ]}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
+
         {/* Left column: Escrow Contracts List */}
-        <div className="lg:col-span-8 glass-panel rounded-3xl p-6 space-y-4">
-          <h3 className="text-base font-black text-white tracking-wide">Digital Booking Escrow Accounts</h3>
-          
-          <div className="space-y-4">
-            {escrows.map((esc) => {
-              const matchesMyRole = isFarmer ? (esc.farmerId === activeProfile.id) : (esc.buyerId === activeProfile.id);
-              const isLocked = esc.status === 'locked';
+        <div className="lg:col-span-8">
+          <WorkspaceSection title="Digital Booking Escrow Accounts">
+            <div className="space-y-4">
+              {escrows.map((esc) => {
+                const matchesMyRole = isFarmer ? (esc.farmerId === activeProfile.id) : (esc.buyerId === activeProfile.id);
+                const isLocked = esc.status === 'locked';
 
-              return (
-                <div 
-                  key={esc.id} 
-                  className={`premium-card p-4 border transition-all duration-300 ${
-                    isLocked ? 'border-emerald-500/10' : 'border-white/5 opacity-80'
-                  }`}
-                >
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="font-extrabold text-sm text-white">{esc.title}</h4>
-                      <p className="text-xs text-neutral-400 mt-1 font-semibold">
-                        Ready Date: <strong className="text-white">{esc.readyDate}</strong> | Total Batch value: <strong>KES {esc.totalAmount.toLocaleString()}</strong>
-                      </p>
+                return (
+                  <div
+                    key={esc.id}
+                    className={`rounded-2xl border bg-white/[0.03] p-4 transition-all duration-300 ${
+                      isLocked ? 'border-emerald-500/15' : 'border-white/5 opacity-80'
+                    }`}
+                  >
+                    <div className="flex justify-between items-start">
+                      <div>
+                        <h4 className="font-extrabold text-sm text-white">{esc.title}</h4>
+                        <p className="text-xs text-neutral-400 mt-1 font-semibold">
+                          Ready Date: <strong className="text-white">{esc.readyDate}</strong> | Total Batch value: <strong>KES {esc.totalAmount.toLocaleString()}</strong>
+                        </p>
+                      </div>
+
+                      <span className={`text-xs px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider ${
+                        isLocked 
+                          ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
+                          : 'bg-gray-900 text-neutral-500 border border-white/5'
+                      }`}>
+                        {esc.status}
+                      </span>
                     </div>
 
-                    <span className={`text-xs px-2.5 py-0.5 rounded-full font-black uppercase tracking-wider ${
-                      isLocked 
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20' 
-                        : 'bg-gray-900 text-neutral-500 border border-white/5'
-                    }`}>
-                      {esc.status}
-                    </span>
-                  </div>
+                    <div className="bg-[#030712]/50 rounded-xl p-3 border border-white/5 flex justify-between items-center text-xs mt-3 font-semibold text-neutral-300">
+                      <div>
+                        <span className="text-xs text-neutral-500 uppercase tracking-widest block font-black mb-0.5">locked deposit</span>
+                        <strong className="text-emerald-450 font-mono">KES {esc.depositAmount.toLocaleString()}</strong>
+                      </div>
 
-                  <div className="bg-[#030712]/50 rounded-xl p-3 border border-white/5 flex justify-between items-center text-xs mt-3 font-semibold text-neutral-300">
-                    <div>
-                      <span className="text-xs text-neutral-500 uppercase tracking-widest block font-black mb-0.5">locked deposit</span>
-                      <strong className="text-emerald-450 font-mono text-glow-emerald">KES {esc.depositAmount.toLocaleString()}</strong>
-                    </div>
-
-                    <div className="flex space-x-2">
-                      <button
-                        onClick={() => setSelectedReceiptTx(esc)}
-                        className="p-2 bg-gray-900 border border-white/5 hover:border-white/20 rounded-lg text-neutral-400 hover:text-white transition-all cursor-pointer"
-                        title="View printable bill receipt"
-                      >
-                        <FileText className="w-3.5 h-3.5" />
-                      </button>
-
-                      {isLocked && !isFarmer && (
+                      <div className="flex space-x-2">
                         <button
-                          onClick={() => handleReleaseEscrow(esc.id)}
-                          className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs flex items-center space-x-1 cursor-pointer"
+                          onClick={() => setSelectedReceiptTx(esc)}
+                          className="p-2 bg-gray-900 border border-white/5 hover:border-white/20 rounded-lg text-neutral-400 hover:text-white transition-all cursor-pointer"
+                          title="View printable bill receipt"
                         >
-                          <Play className="w-3 h-3 text-slate-950 fill-slate-950" />
-                          <span>Release Payout</span>
+                          <FileText className="w-3.5 h-3.5" />
                         </button>
-                      )}
+
+                        {isLocked && !isFarmer && (
+                          <button
+                            onClick={() => handleReleaseEscrow(esc.id)}
+                            className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 font-black px-3.5 py-1.5 rounded-lg text-xs flex items-center space-x-1 cursor-pointer"
+                          >
+                            <Play className="w-3 h-3 text-slate-950 fill-slate-950" />
+                            <span>Release Payout</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          </WorkspaceSection>
         </div>
 
         {/* Right column: Calculator & Printable Invoice Simulator */}
         <div className="lg:col-span-4 space-y-4">
-          
-          {/* Commission split calculator */}
-          <div className="premium-card p-5 space-y-4">
-            <h4 className="text-xs font-black text-white uppercase tracking-wider flex items-center">
-              <Sliders className="w-4 h-4 mr-1 text-emerald-405" /> Commission Split Estimator
-            </h4>
 
+          {/* Commission split calculator */}
+          <WorkspaceSection
+            title="Commission Split Estimator"
+            className="mb-0"
+          >
             <div className="space-y-3.5 text-xs font-bold text-neutral-400">
               <div className="space-y-1">
                 <label className="block pl-0.5">Product Quantity:</label>
@@ -184,7 +182,7 @@ export default function WalletPortal() {
               </div>
             </div>
 
-            <div className="border-t border-white/5 pt-3.5 space-y-2 text-[11px] font-semibold text-neutral-400 leading-normal bg-gray-950/40 p-3 rounded-xl">
+            <div className="border-t border-white/5 mt-3.5 pt-3.5 space-y-2 text-[11px] font-semibold text-neutral-400 leading-normal bg-gray-950/40 p-3 rounded-xl">
               <div className="flex justify-between">
                 <span>Gross Value:</span>
                 <span className="text-white font-extrabold">KES {compTotal.toLocaleString()}</span>
@@ -198,17 +196,16 @@ export default function WalletPortal() {
                 <span className="text-rose-455 font-extrabold">KES {compPlatformFee.toLocaleString()}</span>
               </div>
             </div>
-          </div>
+          </WorkspaceSection>
 
           {/* Simulated M-Pesa STK Logs */}
-          <div className="premium-card p-5 space-y-3">
-            <span className="text-[10px] font-black text-white uppercase tracking-widest block">Simulated M-Pesa Logs</span>
+          <WorkspaceSection title="Simulated M-Pesa Logs" className="mb-0">
             <div className="bg-[#030712] border border-white/5 rounded-2xl p-3 h-28 overflow-y-auto font-mono text-[9px] text-emerald-450 space-y-1 select-text">
               <div>[M-Pesa API] Callback webhook received on token 8728...</div>
               <div>[Escrow] Lock deposit tx-810a9c successful. KES 3,600 held.</div>
               <div>[Logistics] Registered Kiambu County Hub routing webhook.</div>
             </div>
-          </div>
+          </WorkspaceSection>
 
         </div>
 

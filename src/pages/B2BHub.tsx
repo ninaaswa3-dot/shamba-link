@@ -8,6 +8,7 @@ import {
 import { B2BRFQ, RFQOffer } from '../types';
 import { KENYA_COUNTIES } from '../utils/counties';
 import ConfirmModal from '../components/ConfirmModal';
+import { PageHeader, WorkspaceSection } from '../components/workspace';
 
 export default function B2BHub() {
   const currentUserId = useAppStore((state) => state.currentUserId);
@@ -119,33 +120,28 @@ export default function B2BHub() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       
-      {/* Title banner */}
-      <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 p-6 glass-panel rounded-3xl relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent pointer-events-none" />
-        <div className="z-10">
-          <h2 className="text-xl font-black text-white tracking-wide">Commercial B2B Contract Center</h2>
-          <p className="text-xs text-neutral-450 mt-1">
-            {isB2B 
-              ? 'Initiate bulk requests for quotes and contract smallholders directly.' 
-              : 'Review commercial contracts in local counties and offer competing bids.'}
-          </p>
-        </div>
-
-        {isB2B && (
-          <button
-            onClick={() => setShowCreateForm(!showCreateForm)}
-            className="bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-950 text-xs font-black px-5 py-3 rounded-full transition-all active:scale-95 flex items-center shrink-0 self-start sm:self-center shadow-lg shadow-emerald-500/10 cursor-pointer text-slate-950 z-10"
-          >
-            {showCreateForm ? 'Cancel RFQ' : 'Broadcast Bulk Request'}
-          </button>
-        )}
-      </div>
+      <PageHeader
+        title="Commercial B2B Contract Center"
+        subtitle={
+          isB2B
+            ? 'Initiate bulk requests for quotes and contract smallholders directly.'
+            : 'Review commercial contracts in local counties and offer competing bids.'
+        }
+        icon={Landmark}
+        primaryAction={
+          isB2B
+            ? {
+                label: showCreateForm ? 'Cancel RFQ' : 'Broadcast Bulk Request',
+                onClick: () => setShowCreateForm(!showCreateForm),
+              }
+            : undefined
+        }
+      />
 
       {/* Broadcast Form (B2B Buyer Only) */}
       {isB2B && showCreateForm && (
-        <form onSubmit={handleCreateRFQ} className="glass-panel border-emerald-500/15 rounded-3xl p-6 shadow-xl space-y-4 animate-in slide-in-from-top-2 duration-300">
-          <h3 className="text-xs font-black text-white uppercase tracking-widest mb-2 text-glow-green">RFQ Specifications</h3>
-          
+        <WorkspaceSection title="RFQ Specifications">
+        <form onSubmit={handleCreateRFQ} className="space-y-4 animate-in slide-in-from-top-2 duration-300">
           {rfqSuccessMsg && (
             <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-xs flex items-center">
               <Check className="w-4 h-4 mr-2" /> {rfqSuccessMsg}
@@ -252,6 +248,7 @@ export default function B2BHub() {
             Broadcast to Local Farmers
           </button>
         </form>
+        </WorkspaceSection>
       )}
 
       {/* Main Grid View */}
@@ -259,9 +256,7 @@ export default function B2BHub() {
         
         {/* Left Side: RFQs Listing */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="glass-panel rounded-3xl p-6">
-            <h3 className="text-base font-black text-white tracking-wide mb-4">Active Requests for Quote</h3>
-            
+          <WorkspaceSection title="Active Requests for Quote">
             <div className="space-y-4">
               {rfqs.length === 0 ? (
                 <div className="py-12 text-center bg-gray-950/40 rounded-2xl p-6 flex flex-col items-center justify-center border border-white/5 space-y-4">
@@ -282,10 +277,10 @@ export default function B2BHub() {
                 return (
                   <div
                     key={rfq.id}
-                    className={`premium-card p-4 transition-all duration-300 ${
+                    className={`rounded-2xl border bg-white/[0.03] p-4 transition-all duration-300 ${
                       viewingRfqId === rfq.id 
                         ? 'border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.06)]' 
-                        : 'hover:border-white/10'
+                        : 'border-white/5 hover:border-white/10'
                     }`}
                   >
                     <div className="flex justify-between items-start">
@@ -341,7 +336,7 @@ export default function B2BHub() {
                 );
               })}
             </div>
-          </div>
+          </WorkspaceSection>
         </div>
 
         {/* Right Side: Action Contexts */}
@@ -349,17 +344,12 @@ export default function B2BHub() {
           
           {/* Bid Submitting Panel (Farmer Context) */}
           {isFarmer && activeRfqForBid && (
-            <div className="glass-panel border-emerald-500/20 rounded-3xl p-6 space-y-4 animate-in slide-in-from-bottom-2 duration-300">
-              <div className="flex justify-between items-center">
-                <h4 className="text-[10px] font-black text-white uppercase tracking-widest text-glow-green">Bid on Contract</h4>
-                <button
-                  onClick={() => setActiveRfqForBid(null)}
-                  className="text-xs text-neutral-400 hover:text-white border border-white/5 bg-gray-900 rounded-lg px-2 py-0.5 cursor-pointer font-bold"
-                >
-                  Cancel
-                </button>
-              </div>
-
+            <WorkspaceSection
+              title="Bid on Contract"
+              action={{ label: 'Cancel', onClick: () => setActiveRfqForBid(null) }}
+              className="animate-in slide-in-from-bottom-2 duration-300"
+            >
+              <div className="space-y-4">
               <div className="bg-[#030712] rounded-2xl p-4 border border-white/5 space-y-1">
                 <p className="text-[9px] text-neutral-500 uppercase tracking-wider font-bold">Target Request</p>
                 <h5 className="font-extrabold text-xs text-white">{activeRfqForBid.product}</h5>
@@ -424,22 +414,17 @@ export default function B2BHub() {
                   </button>
                 </form>
               )}
-            </div>
+              </div>
+            </WorkspaceSection>
           )}
 
           {/* Bids Comparison Panel (B2B Buyer Context) */}
           {isB2B && viewingRfqId && (
-            <div className="glass-panel border-emerald-500/20 rounded-3xl p-6 space-y-4 animate-in slide-in-from-bottom-2 duration-300">
-              <div className="flex justify-between items-center">
-                <h4 className="text-[10px] font-black text-white uppercase tracking-widest text-glow-green">Competing Offers</h4>
-                <button
-                  onClick={() => setViewingRfqId(null)}
-                  className="text-xs text-neutral-400 hover:text-white border border-white/5 bg-gray-900 rounded-lg px-2.5 py-0.5 cursor-pointer font-bold"
-                >
-                  Close
-                </button>
-              </div>
-
+            <WorkspaceSection
+              title="Competing Offers"
+              action={{ label: 'Close', onClick: () => setViewingRfqId(null) }}
+              className="animate-in slide-in-from-bottom-2 duration-300"
+            >
               {offers.filter(o => o.rfq_id === viewingRfqId).length === 0 ? (
                 <p className="text-xs text-neutral-500 py-6 text-center font-semibold">No bids received from farmers yet.</p>
               ) : (
@@ -541,7 +526,7 @@ export default function B2BHub() {
                     })}
                 </div>
               )}
-            </div>
+            </WorkspaceSection>
           )}
 
           {/* Placeholder Instruction card if no action is happening */}

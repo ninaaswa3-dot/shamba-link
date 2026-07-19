@@ -19,6 +19,7 @@ import { useDeviceTier } from '../utils/useDeviceTier';
 function LandingGPSPreview() {
   const mapRef = useRef<HTMLDivElement>(null);
   const leafletMapRef = useRef<any>(null);
+  const isOffline = useAppStore((state) => state.isOffline);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -90,8 +91,10 @@ function LandingGPSPreview() {
       </div>
 
       <div className="absolute top-4 right-4 z-40 bg-[#1D1714]/80 backdrop-blur-md border border-white/10 px-3 py-1.5 rounded-full flex items-center space-x-1.5 pointer-events-none">
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-        <span className="text-[8px] font-black uppercase tracking-widest" style={{ color: 'var(--leaf)' }}>Network Live</span>
+        <span className={`w-1.5 h-1.5 rounded-full ${isOffline ? 'bg-amber-400' : 'bg-emerald-400'} animate-pulse`} />
+        <span className="text-[8px] font-black uppercase tracking-widest" style={{ color: isOffline ? 'var(--maize)' : 'var(--leaf)' }}>
+          {isOffline ? 'Offline Cache Active' : 'Network Live'}
+        </span>
       </div>
 
       <div ref={mapRef} className="w-full h-full" style={{ zIndex: 1 }} />

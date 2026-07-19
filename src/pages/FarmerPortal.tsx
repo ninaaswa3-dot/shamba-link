@@ -105,7 +105,7 @@ function FarmerDashboardMap({ listings, farmerProfile }: { listings: any[]; farm
   }, [listings, farmerProfile]);
 
   return (
-    <div className="glass-panel rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between">
+    <div className="rounded-3xl border border-white/5 bg-white/[0.03] p-6 relative overflow-hidden flex flex-col justify-between">
       <div>
         <div className="flex items-center justify-between mb-4">
           <span className="text-[10px] font-black text-neutral-455 uppercase tracking-widest flex items-center">
@@ -291,7 +291,7 @@ export default function FarmerPortal() {
       
       {/* Creation Lock Banner */}
       {isCreationLocked && (
-        <div className="glass-panel-rose rounded-3xl p-5 flex items-start space-x-3.5 text-rose-200 animate-in fade-in duration-200">
+        <div className="rounded-3xl border border-rose-500/15 bg-rose-500/[0.06] p-5 flex items-start space-x-3.5 text-rose-200 animate-in fade-in duration-200">
           <AlertCircle className="w-5.5 h-5.5 mt-0.5 text-rose-500 shrink-0 animate-bounce" />
           <div className="text-xs space-y-1">
             <h4 className="font-extrabold text-white">Listing Creation Rights Locked</h4>
@@ -303,7 +303,7 @@ export default function FarmerPortal() {
       )}
 
       {/* Upper Profile banner */}
-      <div className="glass-panel rounded-3xl p-6 relative overflow-hidden">
+      <div className="rounded-3xl border border-white/5 bg-white/[0.03] p-6 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -349,7 +349,7 @@ export default function FarmerPortal() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         
         {/* Planner controls + Chart line */}
-        <div className="lg:col-span-8 glass-panel rounded-3xl p-6 relative overflow-hidden flex flex-col justify-between">
+        <div className="lg:col-span-8 rounded-3xl border border-white/5 bg-white/[0.03] p-6 relative overflow-hidden flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-3 mb-5 border-b border-white/5 pb-3">
               <div className="flex items-center space-x-2">
@@ -633,7 +633,7 @@ export default function FarmerPortal() {
         </div>
 
         {/* statement ledger */}
-        <div className="lg:col-span-4 glass-panel rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
+        <div className="lg:col-span-4 rounded-3xl border border-white/5 bg-white/[0.03] p-6 flex flex-col justify-between relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent pointer-events-none" />
           <div className="z-10 w-full">
             <div className="flex items-center justify-between mb-4">
@@ -676,7 +676,7 @@ export default function FarmerPortal() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         
         {/* Balance Card */}
-        <div className="glass-panel rounded-3xl p-6 flex flex-col justify-between relative overflow-hidden">
+        <div className="rounded-3xl border border-white/5 bg-white/[0.03] p-6 flex flex-col justify-between relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-rose-500/5 to-transparent pointer-events-none" />
           <div className="z-10">
             <div className="flex items-center justify-between mb-4">
@@ -711,7 +711,7 @@ export default function FarmerPortal() {
         </div>
 
         {/* Sync queue */}
-        <div className="glass-panel rounded-3xl p-6 flex flex-col justify-between">
+        <div className="rounded-3xl border border-white/5 bg-white/[0.03] p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-black text-neutral-450 uppercase tracking-widest">Offline sync queue</span>
@@ -738,7 +738,7 @@ export default function FarmerPortal() {
         </div>
 
         {/* Storage status stats */}
-        <div className="glass-panel rounded-3xl p-6 flex flex-col justify-between">
+        <div className="rounded-3xl border border-white/5 bg-white/[0.03] p-6 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
               <span className="text-[10px] font-black text-neutral-450 uppercase tracking-widest">WebP Compression Ratio</span>
@@ -764,7 +764,7 @@ export default function FarmerPortal() {
       </div>
 
       {/* Listings Management */}
-      <div className="glass-panel rounded-3xl p-6">
+      <div className="rounded-3xl border border-white/5 bg-white/[0.03] p-6">
         <h3 className="text-lg font-black text-white tracking-wide mb-4">My Listed Batches & Stock</h3>
         
         {farmerListings.length === 0 ? (

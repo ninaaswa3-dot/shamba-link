@@ -582,8 +582,20 @@ export const useAppStore = create<AppState>((set, get) => ({
   syncQueue: [],
 
   setOfflineStatus: async (status) => {
+    const wasOffline = get().isOffline;
     set({ isOffline: status });
-    if (!status) {
+    if (status && !wasOffline) {
+      get().addNotification(
+        'Offline Mode Activated',
+        'Changes will be saved locally on this device until internet connection is restored.',
+        'sync'
+      );
+    } else if (!status && wasOffline) {
+      get().addNotification(
+        'Online Connection Restored',
+        'Re-synchronizing local transactions...',
+        'sync'
+      );
       // Toggled to Online, replay sync operations
       await get().syncPendingOperations();
     }
@@ -1018,6 +1030,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       try {
         await idb.addToSyncQueue(syncOp);
         await idb.cacheListings(get().listings);
+        if (get().isOffline) {
+          get().addNotification(
+            'Listing Saved Locally',
+            'You are offline. Your listing has been cached and will sync automatically when network returns.',
+            'sync'
+          );
+        }
       } catch (e) {
         console.error(e);
       }
@@ -1040,6 +1059,11 @@ export const useAppStore = create<AppState>((set, get) => ({
         };
         set((state) => ({ syncQueue: [...state.syncQueue, syncOp] }));
         await idb.addToSyncQueue(syncOp);
+        get().addNotification(
+          'Listing Saved Locally',
+          'Network request failed. Your listing has been queued for synchronization.',
+          'sync'
+        );
       }
     }
 
@@ -1073,6 +1097,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       try {
         await idb.addToSyncQueue(syncOp);
         await idb.cacheRFQs(get().rfqs);
+        if (get().isOffline) {
+          get().addNotification(
+            'RFQ Saved Locally',
+            'You are offline. Your B2B RFQ has been cached and will sync automatically when network returns.',
+            'sync'
+          );
+        }
       } catch (e) {
         console.error(e);
       }
@@ -1083,6 +1114,22 @@ export const useAppStore = create<AppState>((set, get) => ({
         await idb.cacheRFQs(get().rfqs);
       } catch (e) {
         console.error(e);
+        const syncOp: SyncOperation = {
+          id: `sync-${generateUUID().substring(0, 8)}`,
+          entity_id: tempId,
+          operation: 'create',
+          entity_type: 'rfqs',
+          payload: newRFQ,
+          timestamp: new Date().toISOString(),
+          retryCount: 0
+        };
+        set((state) => ({ syncQueue: [...state.syncQueue, syncOp] }));
+        await idb.addToSyncQueue(syncOp);
+        get().addNotification(
+          'RFQ Saved Locally',
+          'Network request failed. Your B2B RFQ has been queued for synchronization.',
+          'sync'
+        );
       }
     }
 
@@ -1116,6 +1163,13 @@ export const useAppStore = create<AppState>((set, get) => ({
       try {
         await idb.addToSyncQueue(syncOp);
         await idb.cacheOffers(get().offers);
+        if (get().isOffline) {
+          get().addNotification(
+            'Bid Offer Saved Locally',
+            'You are offline. Your bid offer has been cached and will sync automatically when network returns.',
+            'sync'
+          );
+        }
       } catch (e) {
         console.error(e);
       }
@@ -1126,6 +1180,22 @@ export const useAppStore = create<AppState>((set, get) => ({
         await idb.cacheOffers(get().offers);
       } catch (e) {
         console.error(e);
+        const syncOp: SyncOperation = {
+          id: `sync-${generateUUID().substring(0, 8)}`,
+          entity_id: tempId,
+          operation: 'create',
+          entity_type: 'offers',
+          payload: newOffer,
+          timestamp: new Date().toISOString(),
+          retryCount: 0
+        };
+        set((state) => ({ syncQueue: [...state.syncQueue, syncOp] }));
+        await idb.addToSyncQueue(syncOp);
+        get().addNotification(
+          'Bid Offer Saved Locally',
+          'Network request failed. Your bid offer has been queued for synchronization.',
+          'sync'
+        );
       }
     }
 
@@ -1462,6 +1532,15 @@ export const useAppStore = create<AppState>((set, get) => ({
     // Rehydrate state
     const currentQueue = await idb.getSyncQueue();
     set({ syncQueue: currentQueue });
+
+    const processedCount = queue.length - currentQueue.length;
+    if (processedCount > 0) {
+      get().addNotification(
+        'Database Synchronized',
+        `${processedCount} offline operation(s) reconciled successfully with the remote platform schema.`,
+        'sync'
+      );
+    }
 
     // Conflict detection post-sync
     if (isRealSupabase() && !get().isOffline) {

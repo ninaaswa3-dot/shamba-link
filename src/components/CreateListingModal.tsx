@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useAppStore } from '../store/useAppStore';
 import { compressAndResizeImage } from '../lib/compressImage';
 import { X, Upload, CheckCircle, Wifi, AlertTriangle } from 'lucide-react';
+import LocationPicker, { type LocationValue } from './LocationPicker';
+import { KENYA_COUNTIES } from '../utils/counties';
 import ConfirmModal from './ConfirmModal';
 
 interface CreateListingModalProps {
@@ -21,6 +23,9 @@ export default function CreateListingModal({ isOpen, onClose, onPaymentTrigger }
   const [unit, setUnit] = useState('pcs');
   const [quantity, setQuantity] = useState('');
   const [listingType, setListingType] = useState<'standard' | 'project'>('standard');
+  
+  const profiles = useAppStore((state) => state.profiles);
+  const [location, setLocation] = useState<LocationValue>({});
   
   // Project-specific fields
   const [readyDate, setReadyDate] = useState('');
@@ -52,7 +57,7 @@ export default function CreateListingModal({ isOpen, onClose, onPaymentTrigger }
   const [showConfirmDiscard, setShowConfirmDiscard] = useState(false);
 
   const isFormDirty = () => {
-    return title !== '' || description !== '' || price !== '' || quantity !== '' || readyDate !== '' || imageFile !== null;
+    return title !== '' || description !== '' || price !== '' || quantity !== '' || readyDate !== '' || imageFile !== null || location.latitude !== undefined;
   };
 
   const handleCloseAttempt = () => {
@@ -72,6 +77,7 @@ export default function CreateListingModal({ isOpen, onClose, onPaymentTrigger }
     setImageFile(null);
     setImagePreview('');
     setCompressedBlob(null);
+    setLocation({});
     setError('');
   };
 
@@ -168,7 +174,10 @@ export default function CreateListingModal({ isOpen, onClose, onPaymentTrigger }
         image_url,
         ready_date: listingType === 'project' ? readyDate : undefined,
         deposit_percentage: listingType === 'project' ? parseInt(depositPercent) : undefined,
-        status: 'pending_payment'
+        status: 'pending_payment',
+        latitude: location.latitude,
+        longitude: location.longitude,
+        location_name: location.location_name,
       }, compressedBlob || undefined);
 
       resetForm();
@@ -287,6 +296,21 @@ export default function CreateListingModal({ isOpen, onClose, onPaymentTrigger }
               className="w-full premium-input rounded-xl px-4 py-2.5 text-xs resize-none"
             />
           </div>
+
+          {/* Farm location */}
+          {(() => {
+            const myProfile = profiles.find((p) => p.id === currentUserId);
+            const countyCenter = KENYA_COUNTIES.find(
+              (c) => c.name.toLowerCase() === (myProfile?.county || '').toLowerCase()
+            );
+            return (
+              <LocationPicker
+                value={location}
+                onChange={setLocation}
+                fallbackCenter={countyCenter ? { lat: countyCenter.lat, lng: countyCenter.lng } : undefined}
+              />
+            );
+          })()}
 
           {/* Price & Quantity Grid */}
           <div className="grid grid-cols-2 gap-4">

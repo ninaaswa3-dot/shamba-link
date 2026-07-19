@@ -1,5 +1,46 @@
 @import "tailwindcss";
 
+/* ============================================================
+   CUSTOM SHADE STEPS
+   Tailwind's default palette only ships 50/100/.../900/950 steps.
+   This codebase uses several in-between shades (e.g. text-neutral-450,
+   bg-gray-955) that were never defined — Tailwind silently drops any
+   utility class it can't resolve, so those ~275 usages across the app
+   were rendering with no color at all. Defining them here via Tailwind
+   v4's CSS-first @theme makes every existing class resolve correctly,
+   with values chosen to sit visually between their neighboring
+   standard steps. No component files need to change.
+   ============================================================ */
+@theme {
+  --color-neutral-305: #d2d2d2;
+  --color-neutral-350: #bcbcbc;
+  --color-neutral-450: #8b8b8b;
+  --color-neutral-455: #868686;
+  --color-neutral-505: #717171;
+  --color-neutral-550: #636363;
+
+  --color-emerald-450: #22c68d;
+  --color-emerald-455: #20c58c;
+  --color-emerald-505: #0fb780;
+  --color-emerald-550: #0ba875;
+
+  --color-gray-850: #18212f;
+  --color-gray-955: #0a101d;
+
+  --color-slate-955: #090f21;
+
+  --color-amber-450: #f8af18;
+  --color-amber-455: #f8ad16;
+  --color-amber-550: #e78b09;
+
+  --color-rose-450: #f85872;
+  --color-rose-455: #f75670;
+  --color-rose-550: #eb2e53;
+
+  --color-red-650: #cb2121;
+  --color-green-505: #21c35d;
+}
+
 :root {
   --bg-primary: #020306;
   --bg-secondary: #080a0f;
@@ -89,23 +130,23 @@
 /* Premium Obsidian Glassmorphism Cards */
 .glass-panel {
   background: var(--bg-card);
-  backdrop-filter: blur(28px) saturate(140%);
-  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
   border: 1px solid var(--border-color);
   border-top-color: var(--border-color-glow);
-  box-shadow: 0 10px 40px 0 rgba(0, 0, 0, 0.25);
+  box-shadow: 0 8px 28px 0 rgba(0, 0, 0, 0.22);
 }
 
 /* Glowing Border SaaS Cards (glowing gradient borders on hover) */
 .premium-card {
   position: relative;
   background: var(--bg-card);
-  backdrop-filter: blur(28px) saturate(140%);
-  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(125%);
+  -webkit-backdrop-filter: blur(20px) saturate(125%);
   border: 1px solid var(--border-color);
   border-radius: 1.5rem;
   overflow: hidden;
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .premium-card::before {
@@ -122,9 +163,9 @@
 }
 
 .premium-card:hover {
-  transform: translateY(-5px);
-  border-color: rgba(16, 185, 129, 0.22);
-  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.3), 0 0 25px rgba(16, 185, 129, 0.08);
+  transform: translateY(-3px);
+  border-color: rgba(16, 185, 129, 0.20);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28), 0 0 18px rgba(16, 185, 129, 0.06);
 }
 
 .premium-card:hover::before {
@@ -174,11 +215,11 @@
 }
 
 .text-glow-green {
-  text-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+  text-shadow: 0 0 5px rgba(16, 185, 129, 0.25);
 }
 
 .text-glow-amber {
-  text-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+  text-shadow: 0 0 5px rgba(245, 158, 11, 0.28);
 }
 
 /* Premium Inputs */
@@ -338,6 +379,27 @@
   justify-content: center !important;
 }
 
+/* Marker-cluster bubbles, restyled to match the dark glass map skin
+   instead of the plugin's default light-blue circles. */
+.marker-cluster-custom {
+  background: transparent !important;
+}
+
+.marker-cluster-custom div {
+  background: rgba(8, 10, 15, 0.92);
+  border: 2px solid rgba(16, 185, 129, 0.5);
+  border-radius: 9999px;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #f3f4f6;
+  font-weight: 800;
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(16, 185, 129, 0.08);
+}
+
 /* Premium Escrow Receipt Graphic Card */
 .receipt-card {
   background: radial-gradient(circle at top left, #0e1726, #030712);
@@ -366,11 +428,11 @@
 
 /* Text glow utilities */
 .text-glow-rose {
-  text-shadow: 0 0 10px rgba(244, 63, 94, 0.5);
+  text-shadow: 0 0 5px rgba(244, 63, 94, 0.3);
 }
 
 .text-glow-emerald {
-  text-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+  text-shadow: 0 0 5px rgba(16, 185, 129, 0.3);
 }
 
 /* Glass Tabs & Floating badges */
@@ -392,7 +454,7 @@
     transform: translate(0px, 0px) rotate(0deg) scale(1);
   }
   50% {
-    transform: translate(40px, -60px) rotate(180deg) scale(1.2);
+    transform: translate(20px, -30px) rotate(90deg) scale(1.08);
   }
 }
 

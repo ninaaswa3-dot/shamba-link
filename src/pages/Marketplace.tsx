@@ -12,7 +12,7 @@ import KindBadge from '../components/KindBadge';
 import PhotoGallery from '../components/PhotoGallery';
 import { ATTRIBUTE_TAGS, type Kind } from '../lib/catalog';
 
-const ThreeDMap = lazy(() => import('../components/ThreeDMap'));
+const ProduceMap = lazy(() => import('../components/ProduceMap'));
 
 // Real Leaflet mini-map component for the details drawer
 function DetailLocationMiniMap({ county, lat, lng }: { county: string; lat: number; lng: number }) {
@@ -407,10 +407,10 @@ export default function Marketplace() {
           <Suspense fallback={
             <div className="w-full h-[400px] lg:h-[580px] bg-[#080a0f] rounded-3xl p-6 border border-white/5 shadow-xl flex flex-col justify-center items-center">
               <div className="w-8 h-8 border-3 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
-              <span className="text-xs text-neutral-400 font-bold">Initializing GPS Network Layer...</span>
+              <span className="text-xs text-neutral-400 font-bold">Loading produce map...</span>
             </div>
           }>
-            <ThreeDMap 
+            <ProduceMap 
               onSelectFarmer={handleFarmerSelectedFromMap}
               onSelectListing={handleOpenDetails}
               searchQuery={searchQuery}
@@ -426,7 +426,7 @@ export default function Marketplace() {
         <div className="lg:col-span-7 space-y-6">
           
           {/* Filters controls bar */}
-          <div className="glass-panel rounded-2xl p-4 border border-white/5 space-y-4">
+          <div className="rounded-2xl p-4 border border-white/5 bg-white/[0.03] space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {/* Search */}
               <div className="relative sm:col-span-3">
@@ -574,7 +574,7 @@ export default function Marketplace() {
 
           {/* Listings grids */}
           {sortedListings.length === 0 ? (
-            <div className="py-16 text-center glass-panel rounded-3xl space-y-5 flex flex-col items-center justify-center p-6 border border-white/10">
+            <div className="py-16 text-center rounded-3xl bg-white/[0.03] space-y-5 flex flex-col items-center justify-center p-6 border border-white/10">
               <div className="w-12 h-12 rounded-full bg-emerald-500/10 flex items-center justify-center">
                 <Search className="w-6 h-6 text-emerald-400 animate-float" />
               </div>
@@ -600,7 +600,7 @@ export default function Marketplace() {
                 return (
                   <div
                     key={list.id}
-                    className="premium-card flex flex-col justify-between group overflow-hidden"
+                    className="rounded-3xl border border-white/10 bg-white/[0.03] flex flex-col justify-between group overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/25 hover:shadow-[0_20px_45px_rgba(0,0,0,0.3),0_0_20px_rgba(16,185,129,0.06)]"
                   >
                     <div>
                       {/* Photo banner */}

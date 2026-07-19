@@ -18,6 +18,7 @@ import KindBadge from "../components/KindBadge";
 import { formatPrice, formatCount } from "../lib/format";
 import { cn } from "../lib/utils";
 import ConfirmModal from "../components/ConfirmModal";
+import { PageHeader, KpiRow, WorkspaceSection } from "../components/workspace";
 
 const STATUS_STYLES = {
   active: "bg-green-500/10 text-green-400 border border-green-500/20",
@@ -94,10 +95,10 @@ export default function Dashboard() {
   }, 0);
 
   const cards = [
-    { icon: Store, label: "Live listings", value: activeListings.length, tint: "bg-green-500/10 text-green-400", sparkColor: "#10b981", sparkValues: [2, 5, 3, 8, 6, 11, 9, 14, activeListings.length] },
-    { icon: Eye, label: "Total views", value: totalViews, tint: "bg-blue-500/10 text-blue-400", sparkColor: "#E3A857", sparkValues: [10, 20, 15, 30, 25, 45, 40, 60, totalViews] },
-    { icon: MessageCircle, label: "Inquiries", value: farmerChats.length, tint: "bg-amber-500/10 text-amber-400", sparkColor: "#4C7A52", sparkValues: [1, 2, 1, 4, 3, 5, 4, 6, farmerChats.length] },
-    { icon: TrendingUp, label: "All listings", value: farmerListings.length, tint: "bg-rose-500/10 text-rose-400", sparkColor: "#f59e0b", sparkValues: [3, 6, 4, 9, 7, 12, 10, 16, farmerListings.length] },
+    { icon: Store, label: "Live listings", value: activeListings.length, tone: 'success' as const, sparkColor: "#10b981", sparkValues: [2, 5, 3, 8, 6, 11, 9, 14, activeListings.length] },
+    { icon: Eye, label: "Total views", value: totalViews, tone: 'neutral' as const, sparkColor: "#E3A857", sparkValues: [10, 20, 15, 30, 25, 45, 40, 60, totalViews] },
+    { icon: MessageCircle, label: "Inquiries", value: farmerChats.length, tone: 'warning' as const, sparkColor: "#4C7A52", sparkValues: [1, 2, 1, 4, 3, 5, 4, 6, farmerChats.length] },
+    { icon: TrendingUp, label: "All listings", value: farmerListings.length, tone: 'neutral' as const, sparkColor: "#f59e0b", sparkValues: [3, 6, 4, 9, 7, 12, 10, 16, farmerListings.length] },
   ];
 
   const handleUpdateStatus = async (id: string, status: any) => {
@@ -120,36 +121,27 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 text-white">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-3xl font-semibold sm:text-4xl">Seller Console</h1>
-          <p className="mt-1.5 text-neutral-400 text-sm">
-            Your farm's command centre — listings, views and buyer inquiries.
-          </p>
-        </div>
-        <button
-          onClick={() => navigate('/platform/sell')}
-          className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-sm font-semibold bg-[var(--clay)] text-white hover:bg-[var(--clay)]/90 cursor-pointer shadow-lg shadow-[var(--clay)]/20 transition-all active:scale-[0.98]"
-        >
-          <PlusCircle className="h-4 w-4" /> New listing
-        </button>
-      </div>
+      <PageHeader
+        title="Seller Console"
+        subtitle="Your farm's command centre — listings, views and buyer inquiries."
+        icon={Store}
+        primaryAction={{
+          label: 'New listing',
+          onClick: () => navigate('/platform/sell'),
+          icon: PlusCircle,
+        }}
+      />
 
       {/* Stat cards */}
-      <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        {cards.map(({ icon: Icon, label, value, tint, sparkColor, sparkValues }) => (
-          <div key={label} className="relative glass-shimmer rounded-2xl border border-[#F7F1E4]/10 bg-[#1D1714]/40 p-5 shadow-soft overflow-hidden">
-            <div className="flex items-center justify-between">
-              <span className={cn("flex h-9 w-9 items-center justify-center rounded-xl", tint)}>
-                <Icon className="h-4.5 w-4.5" />
-              </span>
-              <Sparkline values={sparkValues} color={sparkColor} />
-            </div>
-            <p className="mt-3 font-display text-3xl font-bold">{formatCount(value)}</p>
-            <p className="text-xs font-semibold uppercase tracking-wide text-neutral-450">{label}</p>
-          </div>
-        ))}
-      </div>
+      <KpiRow
+        stats={cards.map(({ icon, label, value, tone, sparkColor, sparkValues }) => ({
+          icon,
+          label,
+          value: formatCount(value),
+          tone,
+          chart: <Sparkline values={sparkValues} color={sparkColor} />,
+        }))}
+      />
 
       {/* Tabs list */}
       <div className="mt-10 flex space-x-2 border-b border-[#F7F1E4]/10 pb-px">
@@ -345,7 +337,7 @@ export default function Dashboard() {
       />
 
       {/* ─── Activity Feed ─── */}
-      <div className="mt-8 glass-panel rounded-3xl p-6 border border-[#F7F1E4]/10 bg-[#1D1714]/40">
+      <WorkspaceSection className="mt-8">
         <h3 className="font-semibold text-base mb-4 flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           Recent Activity
@@ -372,7 +364,7 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
-      </div>
+      </WorkspaceSection>
 
       {/* Quick Action Floating Dock */}
       <div className="fixed bottom-8 right-6 flex flex-col-reverse items-end gap-3 z-50">
