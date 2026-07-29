@@ -67,6 +67,40 @@ interface AppState {
   updateListing: (id: string, updates: Partial<Omit<Listing, 'id'>>) => Promise<void>;
   deleteListing: (id: string) => Promise<void>;
   
+  // Cross-Tab Interconnectivity State
+  activeCrossTabContext: {
+    listingId?: string;
+    farmerId?: string;
+    rfqId?: string;
+    escrowId?: string;
+    fleetVehicleId?: string;
+    aiPrompt?: string;
+    aiAttachment?: string;
+    mapLocation?: { latitude: number; longitude: number; title: string; subtitle?: string };
+  } | null;
+  setCrossTabContext: (context: Partial<{
+    listingId?: string;
+    farmerId?: string;
+    rfqId?: string;
+    escrowId?: string;
+    fleetVehicleId?: string;
+    aiPrompt?: string;
+    aiAttachment?: string;
+    mapLocation?: { latitude: number; longitude: number; title: string; subtitle?: string };
+  }> | null) => void;
+  clearCrossTabContext: () => void;
+  checkoutListing: Listing | null;
+  setCheckoutListing: (listing: Listing | null) => void;
+  createEscrowOrderFromCheckout: (payload: {
+    listing: Listing;
+    quantity: number;
+    totalAmount: number;
+    depositAmount: number;
+    buyerPhone: string;
+    paymentMethod: 'mpesa' | 'crypto';
+    deliveryCounty?: string;
+  }) => EscrowContract;
+
   // Actions
   addListing: (listing: Omit<Listing, 'id' | 'created_at' | 'status'> & { status?: Listing['status'] }, imageBlob?: Blob) => Promise<string>;
   addRFQ: (rfq: Omit<B2BRFQ, 'id' | 'created_at'>) => Promise<string>;
@@ -99,10 +133,13 @@ const generateUUID = (): string => {
 
 // Check if real Supabase keys are configured
 const isRealSupabase = () => {
-  return import.meta.env.VITE_SUPABASE_URL && 
-         !import.meta.env.VITE_SUPABASE_URL.includes("placeholder") && 
-         import.meta.env.VITE_SUPABASE_ANON_KEY && 
-         !import.meta.env.VITE_SUPABASE_ANON_KEY.includes("placeholder-anon-key");
+  const url = import.meta.env.VITE_SUPABASE_URL || '';
+  const key = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+  return url && 
+         !url.includes("placeholder") && 
+         !url.includes("ckvszhsjhiqofwuchcmc") &&
+         key && 
+         !key.includes("placeholder-anon-key");
 };
 
 // Initial Mock Seed Data
@@ -160,7 +197,7 @@ const mockListings: Listing[] = [
     ready_date: '2026-09-15',
     deposit_percentage: 20,
     status: 'active',
-    image_url: '/broiler_chickens_stock.jpg',
+    image_url: 'https://images.unsplash.com/photo-1548550023-2bdb3c5beed7?auto=format&fit=crop&w=800&q=80',
     created_at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
     county: 'Kiambu',
     location_name: 'Thika Farm',
@@ -179,10 +216,10 @@ const mockListings: Listing[] = [
     ready_date: '2026-10-01',
     deposit_percentage: 10,
     status: 'active',
-    image_url: '/giant_rabbit_stock.jpg',
+    image_url: 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=800&q=80',
     created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     county: 'Nakuru',
-    location_name: 'Lanet Shamba',
+    location_name: 'Lanet Farm',
     latitude: -0.2800,
     longitude: 36.0600
   },
@@ -196,7 +233,7 @@ const mockListings: Listing[] = [
     quantity: 15,
     listing_type: 'standard',
     status: 'active',
-    image_url: '/fresh_eggs_stock.jpg',
+    image_url: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?auto=format&fit=crop&w=800&q=80',
     created_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     county: 'Kiambu',
     location_name: 'Limuru Poultry Yard',
@@ -259,7 +296,90 @@ export const useAppStore = create<AppState>((set, get) => ({
   session: { user: { id: 'farmer-1', phone: '0712345678' } },
   authError: null,
 
-  theme: (typeof localStorage !== 'undefined' ? localStorage.getItem('shambalink-theme') as 'light' | 'dark' : 'dark') || 'dark',
+  // Cross-Tab Context State
+  activeCrossTabContext: null,
+  setCrossTabContext: (context) => {
+    if (!context) {
+      set({ activeCrossTabContext: null });
+      return;
+    }
+    set((state) => ({
+      activeCrossTabContext: {
+        ...(state.activeCrossTabContext || {}),
+        ...context
+      }
+    }));
+  },
+  clearCrossTabContext: () => set({ activeCrossTabContext: null }),
+
+  checkoutListing: null,
+  setCheckoutListing: (listing) => set({ checkoutListing: listing }),
+
+  createEscrowOrderFromCheckout: (payload) => {
+    const escrowId = 'esc-' + generateUUID().substring(0, 8);
+    const buyerId = get().currentUserId || 'buyer-1';
+    const farmerId = payload.listing.farmer_id;
+
+    const newEscrow: EscrowContract = {
+      id: escrowId,
+      title: `${payload.listing.title} (${payload.quantity} ${payload.listing.unit})`,
+      totalAmount: payload.totalAmount,
+      depositAmount: payload.depositAmount,
+      farmerId: farmerId,
+      buyerId: buyerId,
+      readyDate: payload.listing.ready_date || 'Immediate Dispatch',
+      status: 'locked',
+      timestamp: Date.now()
+    };
+
+    // 1. Add Escrow Contract
+    set((state) => ({
+      escrows: [newEscrow, ...state.escrows],
+      // 2. Decrement Listing inventory or mark as reserved
+      listings: state.listings.map((l) => {
+        if (l.id === payload.listing.id) {
+          const remQty = Math.max(0, l.quantity - payload.quantity);
+          return {
+            ...l,
+            quantity: remQty,
+            status: remQty === 0 ? ('sold' as const) : l.status
+          };
+        }
+        return l;
+      })
+    }));
+
+    // 3. Create or find chat & send automated escrow confirmation message
+    const chatId = get().createChat(buyerId, farmerId, payload.listing.id);
+    const systemText = `🔒 ESCROW CONTRACT LOCKED: ${payload.quantity} ${payload.listing.unit} of "${payload.listing.title}" ordered. Total KES ${payload.totalAmount.toLocaleString()} (Deposit KES ${payload.depositAmount.toLocaleString()} held in ${payload.paymentMethod.toUpperCase()} Escrow). Ready for dispatch.`;
+    get().sendChatMessage(chatId, systemText, buyerId);
+
+    // 4. Send Notification
+    get().addNotification(
+      'Escrow Booking Confirmed',
+      `Deposit of KES ${payload.depositAmount.toLocaleString()} secured for ${payload.listing.title}. Logistics dispatch initiated.`,
+      'escrow'
+    );
+
+    // 5. Record on Blockchain ledger
+    try {
+      get().blockchain.addTransaction({
+        id: generateUUID(),
+        sender: buyerId,
+        recipient: farmerId,
+        amount: payload.depositAmount,
+        unit: payload.paymentMethod === 'crypto' ? 'ALGO' : 'KES',
+        timestamp: Date.now()
+      });
+      get().mineBlock();
+    } catch (e) {
+      console.warn('Blockchain log note:', e);
+    }
+
+    return newEscrow;
+  },
+
+  theme: (typeof localStorage !== 'undefined' ? localStorage.getItem('mavuno-theme') as 'light' | 'dark' : 'light') || 'light',
   notifications: [
     {
       id: 'notif-1',
@@ -320,7 +440,7 @@ export const useAppStore = create<AppState>((set, get) => ({
     const next = get().theme === 'dark' ? 'light' : 'dark';
     set({ theme: next });
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('shambalink-theme', next);
+      localStorage.setItem('mavuno-theme', next);
     }
   },
 
@@ -856,15 +976,19 @@ export const useAppStore = create<AppState>((set, get) => ({
       
       // Fetch initial data from Supabase if online
       if (isRealSupabase() && !get().isOffline) {
-        const { data: remoteListings } = await supabase.from('listings').select('*');
-        if (remoteListings && remoteListings.length > 0) {
-          const conflicts = detectConflicts(get().listings, remoteListings, get().currentUserId, 'supabase');
-          if (conflicts.length > 0) {
-            set({ pendingConflicts: conflicts });
-          } else {
-            set({ listings: remoteListings });
-            await idb.cacheListings(remoteListings);
+        try {
+          const { data: remoteListings } = await supabase.from('listings').select('*');
+          if (remoteListings && remoteListings.length > 0) {
+            const conflicts = detectConflicts(get().listings, remoteListings, get().currentUserId, 'supabase');
+            if (conflicts.length > 0) {
+              set({ pendingConflicts: conflicts });
+            } else {
+              set({ listings: remoteListings });
+              await idb.cacheListings(remoteListings);
+            }
           }
+        } catch (supaErr) {
+          console.warn("Supabase fetch fallback to local seed data:", supaErr);
         }
       }
     } catch (e) {
@@ -1324,7 +1448,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Basic ' + btoa('shambalink:secure')
+            'Authorization': 'Basic ' + btoa('mavuno:secure')
           },
           body: JSON.stringify({
             phone_number: cleanPhone,
@@ -1379,7 +1503,7 @@ export const useAppStore = create<AppState>((set, get) => ({
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': 'Basic ' + btoa('shambalink:secure')
+            'Authorization': 'Basic ' + btoa('mavuno:secure')
           },
           body: JSON.stringify({
             phone_number: cleanPhone,

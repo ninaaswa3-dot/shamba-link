@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ShambaLink — Premium Direct Farmer Marketplace</title>
+    <title>ShambaLink — Kenya's Youth Agripreneurs & Wakulima Network</title>
+    <!-- Content Security Policy to prevent XSS and ensure cybersecurity compliance -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://unpkg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://unpkg.com https://images.unsplash.com https://api.dicebear.com https://*.cartocdn.com https://www.transparenttextures.com blob:; connect-src 'self' ws: wss: https://*.supabase.co https://*.cartocdn.com https://unpkg.com https://images.unsplash.com https://api.dicebear.com;">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +20,7 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
     <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   </head>
-  <body class="bg-[#09090b] text-[#f4f4f5] antialiased">
+  <body class="bg-[#f0fdf4] text-slate-900 antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

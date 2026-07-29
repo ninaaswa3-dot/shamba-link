@@ -21,6 +21,7 @@ export interface StatCardProps {
    * without abandoning the shared card frame.
    */
   chart?: ReactNode;
+  key?: string;
 }
 
 const TONE_STYLES: Record<StatTone, { iconBg: string; iconText: string; ring: string }> = {

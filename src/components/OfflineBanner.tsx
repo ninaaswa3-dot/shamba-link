@@ -7,9 +7,9 @@ export default function OfflineBanner() {
   if (!isOffline) return null;
 
   return (
-    <div className="bg-amber-500/10 border-b border-amber-500/20 text-amber-800 px-4 py-2.5 flex items-center justify-center text-sm font-medium">
-      <WifiOff className="w-4 h-4 mr-2" />
-      You are currently offline. You can still draft new Projects, and they will automatically publish when your signal returns.
+    <div className="bg-amber-500/15 border-b border-amber-500/30 text-amber-900 px-4 py-2.5 flex items-center justify-center text-xs font-bold font-mono tracking-tight shadow-sm">
+      <WifiOff className="w-4 h-4 mr-2 text-amber-600 flex-shrink-0 animate-pulse" />
+      <span>OFFLINE MODE ACTIVE — Local changes queued for auto-sync on reconnect</span>
     </div>
   );
 }

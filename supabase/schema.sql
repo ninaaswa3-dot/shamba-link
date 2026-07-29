@@ -386,3 +386,70 @@ ALTER TABLE listings ADD COLUMN IF NOT EXISTS county TEXT;
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS location_name TEXT;
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS latitude NUMERIC;
 ALTER TABLE listings ADD COLUMN IF NOT EXISTS longitude NUMERIC;
+
+-- ==========================================
+-- COMMUNICATIONS SYSTEM
+-- ==========================================
+
+-- Chat Channels Table
+CREATE TABLE public.chat_channels (
+    id TEXT PRIMARY KEY DEFAULT ('chan_' || gen_random_uuid()),
+    name TEXT NOT NULL,
+    description TEXT,
+    type TEXT NOT NULL CHECK (type IN ('announcement', 'chat', 'dm', 'video_room')),
+    is_private BOOLEAN DEFAULT false,
+    participants JSONB DEFAULT '[]'::jsonb, -- Array of user UUID strings for DM or private channels
+    last_read_by JSONB DEFAULT '{}'::jsonb, -- Map of { [userId]: ISO_Timestamp_String }
+    listing_id UUID REFERENCES public.listings(id) ON DELETE SET NULL,
+    rfq_id UUID REFERENCES public.rfqs(id) ON DELETE SET NULL,
+    order_id UUID REFERENCES public.orders(id) ON DELETE SET NULL,
+    created_by UUID REFERENCES public.profiles(id),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Chat Messages Table
+CREATE TABLE public.chat_messages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    channel_id TEXT NOT NULL REFERENCES public.chat_channels(id) ON DELETE CASCADE,
+    sender_id UUID NOT NULL REFERENCES public.profiles(id),
+    sender_name TEXT NOT NULL,
+    sender_role TEXT DEFAULT 'viewer',
+    content TEXT NOT NULL,
+    reply_to_id UUID REFERENCES public.chat_messages(id) ON DELETE SET NULL,
+    is_pinned BOOLEAN DEFAULT false,
+    is_deleted BOOLEAN DEFAULT false,
+    reactions JSONB DEFAULT '{}'::jsonb, -- Map of { [emoji]: string[] (user_ids) }
+    attachments JSONB DEFAULT '[]'::jsonb, -- Array of ChatAttachment objects
+    edited_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Indexes for Speed
+CREATE INDEX idx_chat_messages_channel_created ON public.chat_messages (channel_id, created_at ASC);
+CREATE INDEX idx_chat_channels_type ON public.chat_channels (type);
+
+-- Row Level Security (RLS)
+ALTER TABLE public.chat_channels ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.chat_messages ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "Channels viewable by authenticated users" ON public.chat_channels FOR SELECT USING (true);
+CREATE POLICY "Channels insertable by authenticated users" ON public.chat_channels FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+CREATE POLICY "Channels deletable by admins" ON public.chat_channels FOR DELETE USING (
+    EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+);
+
+CREATE POLICY "Messages viewable by authenticated users" ON public.chat_messages FOR SELECT USING (true);
+CREATE POLICY "Messages insertable by authenticated users" ON public.chat_messages FOR INSERT WITH CHECK (auth.uid() IS NOT NULL);
+CREATE POLICY "Messages updatable by message owner or admin" ON public.chat_messages FOR UPDATE USING (
+    auth.uid() = sender_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = auth.uid() AND role = 'admin')
+);
+
+-- Seed Default Channels
+INSERT INTO public.chat_channels (id, name, description, type, is_private)
+VALUES 
+  ('chan_general', '🌱 General Farmers Forum', 'Community chat for all registered farmers & buyers across Kenya', 'chat', false),
+  ('chan_b2b', '🏢 B2B Wholesale Trade', 'Bulk procurement, container quotes, and RFQ negotiations', 'chat', false),
+  ('chan_agronomy', '🔬 AI Agronomy Q&A', 'Discuss soil health, pest management, and crop disease diagnosis', 'chat', false),
+  ('chan_alerts', '📢 Market Price & Harvest Alerts', 'Real-time county market prices and fresh harvest notifications', 'announcement', false)
+ON CONFLICT (id) DO NOTHING;
+

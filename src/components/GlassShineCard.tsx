@@ -1,10 +1,13 @@
-import { useRef, useState, type ReactNode, type CSSProperties } from 'react';
+import React, { useRef, useState, useId, type ReactNode, type CSSProperties } from 'react';
+import { GlassFilter, GLASS_SHADOW, DEFAULT_GLASS_FILTER_SCALE } from './ui/liquid-glass';
 
 interface GlassShineCardProps {
   children: ReactNode;
   className?: string;
   strength?: number;
   style?: CSSProperties;
+  liquidRefraction?: boolean;
+  filterScale?: number;
 }
 
 function useTilt(strength: number = 7) {
@@ -33,8 +36,11 @@ export default function GlassShineCard({
   className = '',
   strength = 7,
   style,
+  liquidRefraction = false,
+  filterScale = DEFAULT_GLASS_FILTER_SCALE,
 }: GlassShineCardProps) {
   const tilt = useTilt(strength);
+  const filterId = useId();
   // Shine now fires once per hover instead of looping forever — keeps the
   // premium feel as a deliberate response to interaction, not ambient noise.
   const [isHovering, setIsHovering] = useState(false);
@@ -48,7 +54,7 @@ export default function GlassShineCard({
         tilt.onMouseLeave();
         setIsHovering(false);
       }}
-      className={`glass-shine-card relative overflow-hidden rounded-[22px] border border-white/[0.12] backdrop-blur-xl transition-transform duration-300 will-change-transform ${className}`}
+      className={`glass-shine-card relative overflow-hidden rounded-[22px] border border-emerald-500/20 backdrop-blur-xl transition-transform duration-300 will-change-transform ${className}`}
       style={{
         transitionTimingFunction: 'cubic-bezier(.22,1,.36,1)',
         boxShadow:
@@ -56,14 +62,28 @@ export default function GlassShineCard({
         ...style,
       }}
     >
+      {/* Specular Edge Shadows */}
+      <div className={`pointer-events-none absolute inset-0 rounded-[inherit] ${GLASS_SHADOW}`} />
+
+      {/* SVG Liquid Refraction filter */}
+      {liquidRefraction && (
+        <>
+          <div
+            className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-[inherit] motion-reduce:hidden"
+            style={{ backdropFilter: `url("#${filterId}")` }}
+          />
+          <GlassFilter id={filterId} scale={filterScale} />
+        </>
+      )}
+
       {/* Top highlight line */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
 
       {/* Sweeping light shine — single pass, only on hover */}
       {isHovering && (
         <div
           key="shine-sweep"
-          className="pointer-events-none absolute inset-0 w-1/3 opacity-15"
+          className="pointer-events-none absolute inset-0 w-1/3 opacity-15 z-20"
           style={{
             background:
               'linear-gradient(75deg, transparent, rgba(247,241,228,0.55), transparent)',
@@ -72,7 +92,8 @@ export default function GlassShineCard({
         />
       )}
 
-      {children}
+      <div className="relative z-10">{children}</div>
     </div>
   );
 }
+

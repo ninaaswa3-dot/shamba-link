@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../store/useAppStore';
-import { X, Smartphone, User, MapPin, Sparkles, AlertTriangle } from 'lucide-react';
+import { X, Smartphone, User, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { Role } from '../types';
 import { KENYA_COUNTIES } from '../utils/counties';
 
@@ -73,65 +73,70 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   return (
     <div 
-      className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 bg-slate-900/50 backdrop-blur-md z-50 flex items-center justify-center p-4 font-sans"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="bg-[#0b0f19] border border-white/10 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl p-6 relative animate-in fade-in zoom-in-95 duration-200 text-white">
+      <div className="agri-glass-card rounded-[2.5rem] w-full max-w-md overflow-hidden shadow-2xl p-7 md:p-9 relative text-slate-900">
         
         {/* Close Button */}
         <button 
           onClick={onClose} 
-          className="absolute top-4 right-4 p-1.5 rounded-full bg-gray-900 border border-white/5 text-neutral-450 hover:text-white transition-colors cursor-pointer"
+          className="absolute top-6 right-6 p-2 rounded-full hover:bg-emerald-100/60 text-slate-400 hover:text-slate-900 transition-colors cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
           aria-label="Close authentication form"
         >
-          <X className="w-4 h-4" />
+          <X className="w-5 h-5" />
         </button>
 
         {/* Modal Header */}
-        <div className="mb-6 mt-2">
-          <h2 className="text-xl font-black text-white tracking-wide" id="auth-modal-title">
+        <div className="mb-7 mt-1">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono font-bold mb-3.5 shadow-sm">
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <span>M-PESA Safeguard Auth</span>
+          </div>
+
+          <h2 className="text-2xl md:text-3xl font-display font-extrabold text-slate-900 tracking-tight" id="auth-modal-title">
             {mode === 'signin' && 'Sign In to ShambaLink'}
             {mode === 'signup' && 'Create ShambaLink Account'}
             {mode === 'otp' && 'Verify Phone Number'}
           </h2>
-          <p className="text-xs text-neutral-455 mt-1 font-semibold">
-            {mode === 'signin' && 'Access listings, pre-orders, and contract RFQs.'}
-            {mode === 'signup' && 'Connect directly with buyers and local shambas.'}
+          <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+            {mode === 'signin' && 'Access farm produce, harvest pre-orders, and direct market RFQs.'}
+            {mode === 'signup' && 'Karibu! Connect directly with buyers and verified Kenyan farmers.'}
             {mode === 'otp' && `Enter the 6-digit code sent to ${phone}`}
           </p>
         </div>
 
         {/* Error banner */}
         {authError && (
-          <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-xl text-rose-450 text-xs flex items-start space-x-2 mb-4 font-semibold">
-            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-rose-500" />
+          <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 text-xs sm:text-sm flex items-start space-x-2.5 mb-5 font-bold">
+            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-rose-600" />
             <span>{authError}</span>
           </div>
         )}
 
         {/* Success banner */}
         {message && (
-          <div className="p-3 bg-emerald-500/10 border border-emerald-500/20 rounded-xl text-emerald-400 text-xs mb-4 font-semibold">
+          <div className="p-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-xs sm:text-sm mb-5 font-bold">
             {message}
           </div>
         )}
 
         {/* FORMS */}
         {mode === 'signin' && (
-          <form onSubmit={handleSignInSubmit} className="space-y-4">
+          <form onSubmit={handleSignInSubmit} className="space-y-5">
             <div>
-              <label htmlFor="auth-phone" className="block text-xs font-bold text-neutral-400 mb-1.5 pl-1">M-Pesa Phone Number</label>
+              <label htmlFor="auth-phone" className="block text-xs font-bold text-slate-700 mb-2 pl-1">M-Pesa Phone Number</label>
               <div className="relative">
-                <Smartphone className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3.5" />
+                <Smartphone className="w-4.5 h-4.5 text-emerald-600 absolute left-4 top-4" />
                 <input
                   id="auth-phone"
                   type="tel"
                   placeholder="e.g. 0712345678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full premium-input rounded-xl pl-10 pr-4 py-2.5 text-xs"
+                  className="w-full fresh-input pl-11 pr-4 py-3 text-sm font-mono font-bold"
                   required
                 />
               </div>
@@ -140,7 +145,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-505 text-slate-905 font-black py-2.5 rounded-full text-xs transition-all active:scale-[0.98] cursor-pointer shadow-lg shadow-emerald-500/10 text-slate-950"
+              className="w-full glass-glow-button font-bold py-3.5 rounded-2xl text-sm transition-all cursor-pointer min-h-[48px]"
             >
               {loading ? 'Sending OTP...' : 'Request OTP Code'}
             </button>
@@ -149,7 +154,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               <button
                 type="button"
                 onClick={() => setMode('signup')}
-                className="text-xs text-emerald-400 font-extrabold hover:underline cursor-pointer bg-transparent border-none"
+                className="text-xs sm:text-sm text-emerald-700 font-bold hover:underline cursor-pointer bg-transparent border-none"
               >
                 Don't have an account? Register Here
               </button>
@@ -158,47 +163,47 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         )}
 
         {mode === 'signup' && (
-          <form onSubmit={handleSignUpSubmit} className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
+          <form onSubmit={handleSignUpSubmit} className="space-y-5 max-h-[60vh] overflow-y-auto pr-1">
             <div>
-              <label htmlFor="reg-name" className="block text-xs font-bold text-neutral-400 mb-1.5 pl-1">Full Name / Business Name</label>
+              <label htmlFor="reg-name" className="block text-xs font-bold text-slate-700 mb-2 pl-1">Full Name / Business Name</label>
               <div className="relative">
-                <User className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3.5" />
+                <User className="w-4.5 h-4.5 text-emerald-600 absolute left-4 top-4" />
                 <input
                   id="reg-name"
                   type="text"
                   placeholder="e.g. Mama Beatrice"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full premium-input rounded-xl pl-10 pr-4 py-2.5 text-xs"
+                  className="w-full fresh-input pl-11 pr-4 py-3 text-sm font-medium"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="reg-phone" className="block text-xs font-bold text-neutral-400 mb-1.5 pl-1">M-Pesa Phone Number</label>
+              <label htmlFor="reg-phone" className="block text-xs font-bold text-slate-700 mb-2 pl-1">M-Pesa Phone Number</label>
               <div className="relative">
-                <Smartphone className="w-4 h-4 text-neutral-500 absolute left-3.5 top-3.5" />
+                <Smartphone className="w-4.5 h-4.5 text-emerald-600 absolute left-4 top-4" />
                 <input
                   id="reg-phone"
                   type="tel"
                   placeholder="e.g. 0712345678"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full premium-input rounded-xl pl-10 pr-4 py-2.5 text-xs"
+                  className="w-full fresh-input pl-11 pr-4 py-3 text-sm font-mono font-bold"
                   required
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label htmlFor="reg-county" className="block text-xs font-bold text-neutral-400 mb-1.5 pl-1">County</label>
+                <label htmlFor="reg-county" className="block text-xs font-bold text-slate-700 mb-2 pl-1">County</label>
                 <select
                   id="reg-county"
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
-                  className="w-full premium-input rounded-xl px-3 py-2.5 text-xs font-semibold text-neutral-300"
+                  className="w-full fresh-input px-3.5 py-3 text-xs sm:text-sm font-bold"
                 >
                   {KENYA_COUNTIES.map((c) => (
                     <option key={c.code} value={c.name}>{c.name}</option>
@@ -207,12 +212,12 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               </div>
 
               <div>
-                <label htmlFor="reg-role" className="block text-xs font-bold text-neutral-400 mb-1.5 pl-1">Account Role</label>
+                <label htmlFor="reg-role" className="block text-xs font-bold text-slate-700 mb-2 pl-1">Account Role</label>
                 <select
                   id="reg-role"
                   value={role}
                   onChange={(e) => setRole(e.target.value as Role)}
-                  className="w-full premium-input rounded-xl px-3 py-2.5 text-xs font-semibold text-neutral-300"
+                  className="w-full fresh-input px-3.5 py-3 text-xs sm:text-sm font-bold"
                 >
                   <option value="buyer">Consumer</option>
                   <option value="farmer">Farmer</option>
@@ -224,7 +229,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-905 font-black py-2.5 rounded-full text-xs transition-all active:scale-[0.98] mt-2 cursor-pointer shadow-lg shadow-emerald-500/10 text-slate-950"
+              className="w-full glass-glow-button text-white font-bold py-3.5 rounded-2xl text-sm transition-all cursor-pointer min-h-[48px]"
             >
               {loading ? 'Registering...' : 'Register Account'}
             </button>
@@ -233,7 +238,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               <button
                 type="button"
                 onClick={() => setMode('signin')}
-                className="text-xs text-emerald-400 font-extrabold hover:underline cursor-pointer bg-transparent border-none"
+                className="text-xs sm:text-sm text-emerald-700 font-bold hover:underline cursor-pointer bg-transparent border-none"
               >
                 Already have an account? Sign In
               </button>
@@ -242,9 +247,9 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         )}
 
         {mode === 'otp' && (
-          <form onSubmit={handleOTPSubmit} className="space-y-4">
+          <form onSubmit={handleOTPSubmit} className="space-y-5">
             <div>
-              <label htmlFor="otp-input" className="block text-xs font-bold text-neutral-400 mb-1.5 pl-1">Enter Verification Code</label>
+              <label htmlFor="otp-input" className="block text-xs font-bold text-slate-700 mb-2 pl-1">Enter Verification Code</label>
               <input
                 id="otp-input"
                 type="text"
@@ -252,7 +257,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 maxLength={6}
                 value={otpCode}
                 onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
-                className="w-full bg-[#030712] border border-white/5 focus:border-emerald-500 rounded-xl px-4 py-3 text-center text-xl tracking-[0.3em] font-mono outline-none transition-all shadow-inner text-white"
+                className="w-full fresh-input px-4 py-3.5 text-center text-2xl tracking-[0.4em] font-mono font-bold text-slate-900"
                 required
                 autoFocus
               />
@@ -261,7 +266,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             <button
               type="submit"
               disabled={otpCode.length < 4 || loading}
-              className="w-full bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-500 text-slate-905 font-black py-2.5 rounded-full text-xs transition-all active:scale-[0.98] cursor-pointer shadow-lg shadow-emerald-500/10 text-slate-950"
+              className="w-full glass-glow-button text-white font-bold py-3.5 rounded-2xl text-sm transition-all cursor-pointer min-h-[48px]"
             >
               {loading ? 'Verifying...' : 'Verify & Continue'}
             </button>
@@ -270,7 +275,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
               <button
                 type="button"
                 onClick={() => setMode('signin')}
-                className="text-xs text-neutral-400 hover:underline cursor-pointer bg-transparent border-none"
+                className="text-xs sm:text-sm text-slate-500 hover:underline cursor-pointer bg-transparent border-none"
               >
                 Change Phone Number
               </button>

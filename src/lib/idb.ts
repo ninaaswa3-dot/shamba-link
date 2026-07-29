@@ -27,7 +27,7 @@ let dbPromise: Promise<IDBPDatabase<ShambaDB>>;
  */
 export const initDB = () => {
   if (!dbPromise) {
-    dbPromise = openDB<ShambaDB>('ShambaLinkDB_v2', 1, {
+    dbPromise = openDB<ShambaDB>('MavunoDB_v2', 1, {
       upgrade(db) {
         db.createObjectStore('sync_queue', { keyPath: 'id' });
         db.createObjectStore('listings_cache', { keyPath: 'id' });

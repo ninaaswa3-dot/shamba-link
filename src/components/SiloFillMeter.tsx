@@ -25,18 +25,18 @@ export default function SiloFillMeter({
   }, [percent]);
 
   const urgent = percent >= 80;
-  const uid = `silo-${unitsTotal}-${unitsReserved}`;
+  const uid = `silo-${unitsTotal}-${unitsReserved}-${Math.round(percent)}`;
 
   return (
-    <div className={`flex items-center ${compact ? 'gap-2' : 'gap-3.5'}`}>
-      <div className="relative shrink-0" style={{ width: compact ? 24 : 32, height: compact ? 33 : 44 }}>
+    <div className={`flex items-center ${compact ? 'gap-2' : 'gap-3'}`}>
+      <div className="relative shrink-0" style={{ width: compact ? 24 : 30, height: compact ? 32 : 40 }}>
         {/* Pulsing glow when nearing full capacity */}
         {urgent && (
           <div
-            className="absolute -inset-2 rounded-full blur-md"
+            className="absolute -inset-1.5 rounded-full blur-md"
             style={{
-              backgroundColor: 'rgba(227,168,87,0.25)',
-              animation: 'pulseGlow 2.2s ease-in-out infinite',
+              backgroundColor: 'rgba(227, 168, 87, 0.3)',
+              animation: 'subtlePulse 2s ease-in-out infinite',
             }}
           />
         )}
@@ -44,7 +44,7 @@ export default function SiloFillMeter({
         <svg
           viewBox="0 0 36 48"
           className="relative"
-          style={{ width: compact ? 24 : 32, height: compact ? 33 : 44 }}
+          style={{ width: compact ? 24 : 30, height: compact ? 32 : 40 }}
         >
           <defs>
             <clipPath id={`clip-${uid}`}>
@@ -60,10 +60,9 @@ export default function SiloFillMeter({
           <path
             d="M4 10 Q18 2 32 10 L32 40 Q18 46 4 40 Z"
             fill="none"
-            stroke="currentColor"
-            strokeOpacity="0.22"
-            strokeWidth="1.5"
-            className="text-white"
+            stroke="#047857"
+            strokeOpacity="0.35"
+            strokeWidth="2"
           />
 
           {/* Fill level — animates from 0 to target */}
@@ -81,21 +80,11 @@ export default function SiloFillMeter({
       </div>
 
       <div>
-        <div
-          className={`font-mono tabular-nums text-white ${
-            compact ? 'text-[11px]' : 'text-[13.5px]'
-          }`}
-          style={{ fontFamily: "'IBM Plex Mono', monospace" }}
-        >
-          {Math.round(percent)}% reserved
+        <div className={`font-mono font-bold text-slate-900 tabular-nums ${compact ? 'text-[11px]' : 'text-xs'}`}>
+          {Math.round(percent)}% Reserved
         </div>
-        <div
-          className={`text-white/50 ${
-            compact ? 'text-[9px]' : 'text-[11px]'
-          }`}
-          style={{ fontFamily: "'Manrope', sans-serif" }}
-        >
-          {unitsReserved} of {unitsTotal} units
+        <div className={`text-slate-500 font-medium ${compact ? 'text-[9px]' : 'text-[10px]'}`}>
+          {unitsReserved.toLocaleString()} / {unitsTotal.toLocaleString()} units
         </div>
       </div>
     </div>

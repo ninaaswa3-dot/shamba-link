@@ -1,6 +1,6 @@
 /**
- * ShambaLink Product Catalog — shared constants
- * Ported from ALTERMNATE's contracts/catalog.ts, adapted for ShambaLink's
+ * Mavuno Product Catalog — shared constants
+ * Ported from ALTERMNATE's contracts/catalog.ts, adapted for Mavuno's
  * Supabase + Zustand architecture. These constants are used by both the
  * marketplace UI and listing creation flows.
  */

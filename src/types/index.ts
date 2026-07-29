@@ -8,6 +8,9 @@ export interface Profile {
   role: Role;
   verified_status: boolean;
   balance?: number; // Outstanding platform commission balance (negative = owed)
+  email?: string;
+  rating?: number;
+  successful_deals?: number;
   created_at: string;
 }
 

@@ -441,7 +441,7 @@ export default function B2BMarketplace() {
                             <div className="min-w-0">
                               <div className="flex items-center space-x-1.5">
                                 <span className="font-extrabold text-xs text-white truncate max-w-[120px]">
-                                  {farmer?.full_name || 'Anonymous Shamba'}
+                                  {farmer?.full_name || 'Anonymous Farm'}
                                 </span>
                                 {farmer?.verified_status && (
                                   <ShieldCheck className="w-3.5 h-3.5 fill-emerald-550 text-slate-950 shrink-0" />

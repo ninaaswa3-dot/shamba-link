@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase';
 import { useAppStore } from '../store/useAppStore';
 import { ShieldCheck, ShieldAlert, Sparkles, CreditCard, RefreshCw, Smartphone, DollarSign, Calendar, AlertCircle, X, Check, ArrowRight, ShieldCheck as ShieldIcon, FileText, TrendingUp, Inbox } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { LiquidGlassCard, LiquidButton } from './ui/liquid-glass';
 
 export default function FarmerDashboard({ onOpenAddListing }: { onOpenAddListing: () => void }) {
   const currentUserId = useAppStore((state) => state.currentUserId);
@@ -278,59 +279,58 @@ export default function FarmerDashboard({ onOpenAddListing }: { onOpenAddListing
       )}
 
       {/* Upper Farmer Profile Card */}
-      <div className="glass-panel rounded-3xl p-6 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 via-transparent to-transparent pointer-events-none" />
+      <LiquidGlassCard className="rounded-3xl p-6 relative overflow-hidden shadow-2xl">
+        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="flex items-center space-x-4">
-            <div className="w-14 h-14 bg-gradient-to-br from-emerald-450 to-green-600 text-slate-955 font-black rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-emerald-500/10 text-slate-905">
+            <div className="w-14 h-14 bg-gradient-to-br from-emerald-400 to-green-600 text-slate-950 font-black rounded-2xl flex items-center justify-center text-xl shadow-lg shadow-emerald-500/20">
               {farmerProfile ? farmerProfile.full_name.charAt(0).toUpperCase() : 'F'}
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <h2 className="text-xl font-black text-white tracking-wide">{farmerProfile?.full_name || 'Farmer'}</h2>
+                <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-wide">{farmerProfile?.full_name || 'Farmer'}</h2>
                 {farmerProfile?.verified_status ? (
-                  <span className="flex items-center text-[10px] text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/20 shadow-md">
-                    <ShieldCheck className="w-3.5 h-3.5 mr-0.5 fill-emerald-555 text-slate-955" />
-                    Verified Shamba
+                  <span className="flex items-center text-[10px] text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/20 shadow-md">
+                    <ShieldCheck className="w-3.5 h-3.5 mr-0.5 fill-emerald-500 text-slate-950" />
+                    Verified Farm
                   </span>
                 ) : (
-                  <span className="flex items-center text-[10px] text-neutral-450 bg-gray-900 px-2.5 py-0.5 rounded-full font-bold border border-white/5">
+                  <span className="flex items-center text-[10px] text-slate-500 bg-slate-100 dark:bg-gray-900 px-2.5 py-0.5 rounded-full font-bold border border-emerald-500/10">
                     <ShieldAlert className="w-3.5 h-3.5 mr-0.5 text-neutral-500" />
                     Unverified
                   </span>
                 )}
               </div>
-              <p className="text-xs text-neutral-400 mt-1 font-semibold">
-                County: <strong className="text-white font-bold">{farmerProfile?.county || 'N/A'}</strong> | Phone: <strong className="text-white font-bold">{farmerProfile?.phone_number || ''}</strong>
+              <p className="text-xs text-slate-600 dark:text-neutral-400 mt-1 font-semibold">
+                County: <strong className="text-slate-900 dark:text-white font-bold">{farmerProfile?.county || 'N/A'}</strong> | Phone: <strong className="text-slate-900 dark:text-white font-bold">{farmerProfile?.phone_number || ''}</strong>
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-3">
             {farmerProfile && !farmerProfile.verified_status && (
-              <button
+              <LiquidButton
                 onClick={() => setShowVerifyModal(true)}
-                className="bg-emerald-500/10 hover:bg-emerald-550/20 text-emerald-400 border border-emerald-500/20 font-bold px-4 py-2.5 rounded-xl text-xs transition-all active:scale-95 flex items-center cursor-pointer shadow-sm"
+                variant="secondary"
+                className="!text-xs !font-bold"
                 aria-label="Apply for Verification Badge"
               >
-                <Sparkles className="w-4 h-4 mr-1.5 text-emerald-450 animate-float" /> Apply for Verification
-              </button>
+                <Sparkles className="w-4 h-4 mr-1.5 text-amber-400 animate-float" /> Apply for Verification
+              </LiquidButton>
             )}
-            <button
+            <LiquidButton
               onClick={onOpenAddListing}
               disabled={isCreationLocked}
-              className={`font-black px-5 py-2.5 rounded-xl text-xs transition-all active:scale-95 shadow-lg cursor-pointer ${
-                isCreationLocked
-                  ? 'bg-gray-800 text-neutral-500 border border-white/5 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-400 hover:to-green-505 text-slate-950 shadow-emerald-500/10'
-              }`}
+              variant="primary"
+              className={isCreationLocked ? "opacity-50 cursor-not-allowed" : ""}
             >
               + Create New Listing
-            </button>
+            </LiquidButton>
           </div>
         </div>
-      </div>
+      </LiquidGlassCard>
+
 
       {/* Upper Analytics & Interactive Graph (Massive Upgrade) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -741,7 +741,7 @@ export default function FarmerDashboard({ onOpenAddListing }: { onOpenAddListing
               </div>
 
               <p className="text-xs text-neutral-455 leading-relaxed font-semibold">
-                Only farms with the <strong className="text-emerald-400">"Verified Shamba" badge</strong> can accept digital pre-order deposits directly into M-Pesa. Unverified farms are restricted to offline transactions.
+                Only farms with the <strong className="text-emerald-400">"Verified Farm" badge</strong> can accept digital pre-order deposits directly into M-Pesa. Unverified farms are restricted to offline transactions.
               </p>
 
               <form onSubmit={handleVerifySubmit} className="space-y-4 pt-2">

@@ -1,4 +1,4 @@
-// Cryptographic Proof-of-Work Blockchain Simulation for ShambaLink Escrow Ledgers
+// Cryptographic Proof-of-Work Blockchain Simulation for Mavuno Escrow Ledgers
 // Self-contained SHA-256 hash algorithm and ECDSA-like signature verification
 
 export interface Transaction {

@@ -23,11 +23,6 @@ const MAX_LOAD_RETRIES = 30;
  * county-level approximation. "Use my current location" fills the pin
  * via GPS; the pin is then draggable for fine-tuning (e.g. moving it to
  * the actual gate or market stall rather than wherever GPS landed).
- *
- * Entirely optional from the farmer's side — location_name and precise
- * coordinates stay undefined until they interact with this, at which
- * point ProduceMap will show their listing as an exact pin instead of
- * an "Approximate area" one.
  */
 export default function LocationPicker({ value, onChange, fallbackCenter }: LocationPickerProps) {
   const mapRef = useRef<HTMLDivElement>(null);
@@ -64,13 +59,13 @@ export default function LocationPicker({ value, onChange, fallbackCenter }: Loca
             attributionControl: false,
           });
 
-          L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 20 }).addTo(map);
+          L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 20 }).addTo(map);
 
           const icon = L.divIcon({
             className: 'location-picker-pin',
             html: `<div class="relative w-8 h-8 flex items-center justify-center">
-                     <span class="absolute w-8 h-8 bg-emerald-500/20 border border-emerald-400 rounded-full animate-ping"></span>
-                     <span class="w-4 h-4 bg-emerald-450 rounded-full border-2 border-slate-950 shadow-lg"></span>
+                     <span class="absolute w-8 h-8 bg-emerald-500/30 border border-emerald-500 rounded-full animate-ping"></span>
+                     <span class="w-4 h-4 bg-emerald-600 rounded-full border-2 border-white shadow-lg"></span>
                    </div>`,
             iconSize: [32, 32],
             iconAnchor: [16, 16],
@@ -131,48 +126,48 @@ export default function LocationPicker({ value, onChange, fallbackCenter }: Loca
   }, [geo.position, mapReady]);
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2.5 font-sans">
       <div className="flex items-center justify-between">
-        <label className="text-xs font-bold text-neutral-300 flex items-center space-x-1.5">
-          <MapPin className="w-3.5 h-3.5 text-emerald-450" />
+        <label className="text-xs font-bold text-slate-700 flex items-center space-x-1.5">
+          <MapPin className="w-3.5 h-3.5 text-emerald-600" />
           <span>Farm location (optional, recommended)</span>
         </label>
         <button
           type="button"
           onClick={geo.request}
           disabled={geo.status === 'locating'}
-          className="flex items-center space-x-1 text-[10px] font-black text-emerald-400 hover:text-emerald-300 disabled:opacity-60 cursor-pointer"
+          className="flex items-center space-x-1 text-[10px] font-black text-emerald-700 hover:text-emerald-800 disabled:opacity-60 cursor-pointer"
         >
           <LocateFixed className={`w-3 h-3 ${geo.status === 'locating' ? 'animate-spin' : ''}`} />
           <span>{geo.status === 'locating' ? 'Locating…' : 'Use my current location'}</span>
         </button>
       </div>
 
-      <p className="text-[10px] text-neutral-450 leading-relaxed font-semibold">
+      <p className="text-[10px] text-slate-500 leading-relaxed font-medium">
         {hasPin
           ? 'Drag the pin or tap the map to fine-tune it. Buyers will see this as your exact location.'
           : 'Without this, your listing only shows an approximate area on the map based on your county.'}
       </p>
 
-      {geo.errorMessage && <p className="text-[10px] text-amber-450 font-semibold">{geo.errorMessage}</p>}
+      {geo.errorMessage && <p className="text-[10px] text-amber-600 font-semibold">{geo.errorMessage}</p>}
 
-      <div className="relative w-full h-40 rounded-2xl overflow-hidden border border-white/10 bg-gray-950">
+      <div className="relative w-full h-40 rounded-2xl overflow-hidden border border-emerald-100 bg-[#F4F8F5]">
         <div ref={mapRef} className="w-full h-full" />
         {!mapReady && !loadFailed && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gray-950">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#F4F8F5]">
             <div className="w-5 h-5 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin" />
           </div>
         )}
         {loadFailed && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gray-950 space-y-2">
-            <p className="text-[10px] text-neutral-450 font-semibold">Map preview failed to load.</p>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#F4F8F5] space-y-2">
+            <p className="text-[10px] text-slate-500 font-semibold">Map preview failed to load.</p>
             <button
               type="button"
               onClick={() => {
                 setLoadFailed(false);
                 setRetryToken((t) => t + 1);
               }}
-              className="flex items-center space-x-1 text-[10px] font-black text-emerald-400 cursor-pointer"
+              className="flex items-center space-x-1 text-[10px] font-black text-emerald-700 cursor-pointer"
             >
               <RotateCw className="w-3 h-3" />
               <span>Retry</span>
@@ -186,7 +181,7 @@ export default function LocationPicker({ value, onChange, fallbackCenter }: Loca
         value={value.location_name || ''}
         onChange={(e) => onChange({ ...value, location_name: e.target.value })}
         placeholder="Landmark or description (e.g. 'Behind Kangemi market')"
-        className="w-full premium-input rounded-xl px-3.5 py-2.5 text-xs font-semibold"
+        className="w-full fresh-input rounded-xl px-3.5 py-2.5 text-xs font-semibold"
       />
     </div>
   );

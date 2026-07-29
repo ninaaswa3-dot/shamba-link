@@ -86,7 +86,7 @@ function getLocalOptimizedListing(
 
   if (typeLower.includes("chicken") || typeLower.includes("broiler") || typeLower.includes("hen")) {
     title = `Premium Cobb 500 Broilers — Ready Batch (${loc})`;
-    description = `Fully vaccinated, market-ready broiler chickens raised under strict biosecurity protocols. Average weight target of 1.6kg to 1.8kg achieved. High FCR feed schedule logged on the ShambaLink ledger. Delivery available across main transit routes or local hubs.`;
+    description = `Fully vaccinated, market-ready broiler chickens raised under strict biosecurity protocols. Average weight target of 1.6kg to 1.8kg achieved. High FCR feed schedule logged on the Mavuno ledger. Delivery available across main transit routes or local hubs.`;
     suggestedPrice = 850;
     suggestedTags = ["Vaccinated", "Grade A", "Delivery Available"];
   } else if (typeLower.includes("rabbit")) {

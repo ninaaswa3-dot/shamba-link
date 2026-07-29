@@ -11,7 +11,7 @@ export default function DevTerminal() {
 
   const [inputVal, setInputVal] = useState('');
   const [history, setHistory] = useState<string[]>([
-    'ShambaLink Decent-OS Console [Version 1.0.4]',
+    'Mavuno Decent-OS Console [Version 1.0.4]',
     'Initializing offline sync buffers...',
     'Keypair loaded. Type "help" to list available platform diagnostic commands.',
     ''
@@ -137,7 +137,7 @@ export default function DevTerminal() {
         response = [`[Error] Command not found: "${cmd}". Type "help" for syntax list.`];
     }
 
-    setHistory((prev) => [...prev, `shambalink@sandbox:~$ ${cmdStr}`, ...response, '']);
+    setHistory((prev) => [...prev, `mavuno@sandbox:~$ ${cmdStr}`, ...response, '']);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -178,7 +178,7 @@ export default function DevTerminal() {
 
       {/* CLI Input Prompter */}
       <div className="flex items-center space-x-1 border-t border-green-500/15 pt-2.5 mt-2 shrink-0 font-mono text-[10px] text-emerald-400">
-        <span>shambalink@sandbox:~$</span>
+        <span>mavuno@sandbox:~$</span>
         <input
           type="text"
           value={inputVal}
