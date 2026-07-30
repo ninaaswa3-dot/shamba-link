@@ -18,6 +18,15 @@ import ShapeHero from '../components/kokonutui/shape-hero';
 import ParticleButton from '../components/kokonutui/particle-button';
 import { LiquidGlassCard, LiquidButton } from '../components/kokonutui/liquid-glass-card';
 
+// Next-Gen 3.0 Frosty Liquid Glass & 3D Component Suite
+import { CardContainer, CardBody, CardItem } from '../components/ui/3d-card';
+import { GlareCard } from '../components/ui/glare-card';
+import { WobbleCard } from '../components/ui/wobble-card';
+import { BorderBeam } from '../components/ui/border-beam';
+import { NeonGradientCard } from '../components/ui/neon-gradient-card';
+import { GlassParticlesContainer } from '../components/ui/glass-particles';
+
+
 const LIVE_TICKERS = [
   "🌾 40 Tons Organic Maize • Eldoret Hub → Escrow Locked (KES 380,000)",
   "🥑 12 Tons Hass Avocados • Murang'a Hub → M-PESA Released to Farmer",
@@ -176,6 +185,9 @@ export default function Landing() {
               glassEffect={true}
               className="md:col-span-2 bg-gradient-to-br from-emerald-950/90 via-[#042417]/90 to-slate-950/90 rounded-[2.5rem] p-8 md:p-12 text-white relative group shadow-2xl shadow-emerald-950/80 border-emerald-500/20"
             >
+              {/* Continuous Traveling Magic UI Border Beam */}
+              <BorderBeam size={280} duration={12} colorFrom="#10b981" colorTo="#f59e0b" borderWidth={1.5} />
+
               <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-500/15 blur-[100px] rounded-full group-hover:bg-emerald-400/25 transition-colors duration-700 -z-10" />
               
               <div className="flex items-center justify-between mb-8">

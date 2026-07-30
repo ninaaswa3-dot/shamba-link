@@ -38,6 +38,8 @@ export function KineticGlassCard({
   const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
   const filterId = React.useId();
 
+  const [isHovered, setIsHovered] = useState(false);
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const x = ((e.clientX - rect.left) / rect.width) * 100;
@@ -45,14 +47,28 @@ export function KineticGlassCard({
     setMousePos({ x, y });
   };
 
+  const rotateX = isHovered ? (mousePos.y - 50) * -0.08 : 0;
+  const rotateY = isHovered ? (mousePos.x - 50) * 0.08 : 0;
+
   return (
-    <motion.div
-      whileHover={{ y: -5, scale: 1.01 }}
-      transition={{ type: 'spring', stiffness: 350, damping: 22 }}
-      style={{ willChange: 'transform' }}
-      onMouseMove={handleMouseMove}
-      className={cn(
-        "group relative w-full overflow-hidden rounded-3xl my-2.5",
+    <div className="w-full [perspective:1200px] my-2.5">
+      <motion.div
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => {
+          setIsHovered(false);
+          setMousePos({ x: 50, y: 50 });
+        }}
+        onMouseMove={handleMouseMove}
+        animate={{
+          rotateX,
+          rotateY,
+          scale: isHovered ? 1.012 : 1,
+          y: isHovered ? -5 : 0,
+        }}
+        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+        style={{ willChange: 'transform', transformStyle: 'preserve-3d' }}
+        className={cn(
+          "group relative w-full overflow-hidden rounded-3xl",
         // True liquid glass surface: translucent bg with real backdrop blur
         "bg-gradient-to-br from-white/[0.88] via-white/[0.82] to-white/[0.78]",
         "dark:from-slate-900/[0.88] dark:via-slate-900/[0.82] dark:to-slate-900/[0.78]",
@@ -195,5 +211,6 @@ export function KineticGlassCard({
         </div>
       </div>
     </motion.div>
+    </div>
   );
 }

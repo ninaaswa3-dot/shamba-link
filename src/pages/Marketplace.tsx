@@ -24,7 +24,9 @@ import {
   TrendingUp,
   Droplets,
   Feather,
-  Table
+  Table,
+  Eye,
+  Tag
 } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import ProduceMap from '../components/ProduceMap';
@@ -48,6 +50,8 @@ import type { Listing, Profile } from '../types';
 
 // Liquid Glass Components
 import { LiquidGlassCard, LiquidButton } from '../components/kokonutui/liquid-glass-card';
+import { FloatingPaths } from '../components/kokonutui/background-paths';
+import { LiquidFlipCard } from '../components/ui/liquid-flip-card';
 
 export default function Marketplace() {
   const navigate = useNavigate();
@@ -207,16 +211,21 @@ export default function Marketplace() {
 
       {/* Botanical Forest Hero Canopy */}
       <div className="relative rounded-[2.5rem] p-8 md:p-12 overflow-hidden bg-gradient-to-br from-[#093522] via-[#0d4f35] to-[#06261b] text-white shadow-2xl border border-emerald-500/30 before:absolute before:inset-0 before:bg-gradient-to-b before:from-white/15 before:to-transparent before:pointer-events-none">
-        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent z-20" />
+        {/* Dynamic Topographic Flow Stream */}
+        <div className="absolute inset-0 opacity-35 pointer-events-none overflow-hidden">
+          <FloatingPaths position={1} />
+        </div>
+
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent z-20" />
         <motion.div 
           animate={{ y: [0, -15, 0], x: [0, 10, 0] }} 
           transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/15 blur-[120px] rounded-full pointer-events-none -z-10" 
+          className="absolute top-0 right-0 w-96 h-96 bg-emerald-400/20 blur-[120px] rounded-full pointer-events-none -z-10" 
         />
         <motion.div 
           animate={{ y: [0, 10, 0], x: [0, -8, 0] }} 
           transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute bottom-0 left-0 w-80 h-80 bg-amber-400/10 blur-[100px] rounded-full pointer-events-none -z-10" 
+          className="absolute bottom-0 left-0 w-80 h-80 bg-amber-400/15 blur-[100px] rounded-full pointer-events-none -z-10" 
         />
         
         <motion.div 
@@ -583,13 +592,90 @@ export default function Marketplace() {
                           onMouseLeave={() => setHoveredListingId(null)}
                           className="h-full"
                         >
-                          <PremiumProductCard
-                            listing={listing}
-                            farmer={farmer}
-                            onOpenDetails={handleOpenDetails}
-                            onStartReservation={handleStartReservation}
-                            onContact={handleContact}
-                            onOpenFarmerProfile={handleOpenFarmerProfile}
+                          <LiquidFlipCard
+                            heightClass="h-[490px] w-full"
+                            front={
+                              <PremiumProductCard
+                                listing={listing}
+                                farmer={farmer}
+                                onOpenDetails={handleOpenDetails}
+                                onStartReservation={handleStartReservation}
+                                onContact={handleContact}
+                                onOpenFarmerProfile={handleOpenFarmerProfile}
+                              />
+                            }
+                            back={
+                              <div className="flex flex-col justify-between h-full p-2 space-y-4">
+                                <div className="space-y-4">
+                                  <div className="flex items-center justify-between border-b border-emerald-500/30 pb-3">
+                                    <span className="text-xs font-mono font-black text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+                                      <Vault className="w-4 h-4 text-amber-400" />
+                                      M-PESA Smart Escrow
+                                    </span>
+                                    <span className="text-[10px] font-mono bg-emerald-500/20 text-emerald-300 px-2.5 py-1 rounded-full border border-emerald-500/40 font-bold">
+                                      QR Verified Hash
+                                    </span>
+                                  </div>
+
+                                  <div className="space-y-2.5 text-xs">
+                                    <div className="flex justify-between items-center bg-white/5 p-3 rounded-2xl border border-white/10">
+                                      <span className="text-slate-400 font-medium">Producer Origin:</span>
+                                      <span className="font-extrabold text-white">{farmer?.full_name || 'Verified Farmer'}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center bg-white/5 p-3 rounded-2xl border border-white/10">
+                                      <span className="text-slate-400 font-medium">County Hub:</span>
+                                      <span className="font-extrabold text-emerald-300">{farmer?.county || listing.county || 'Kiambu'}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center bg-white/5 p-3 rounded-2xl border border-white/10">
+                                      <span className="text-slate-400 font-medium">Stock Tonnage:</span>
+                                      <span className="font-mono text-amber-300 font-extrabold">{listing.quantity} {listing.unit}</span>
+                                    </div>
+                                    <div className="flex justify-between items-center bg-white/5 p-3 rounded-2xl border border-white/10">
+                                      <span className="text-slate-400 font-medium">Escrow Security:</span>
+                                      <span className="font-bold text-emerald-400 flex items-center gap-1">
+                                        <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 100% Vaulted
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-2.5 pt-2 border-t border-emerald-500/30">
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleOpenDetails(listing);
+                                    }}
+                                    className="py-2.5 px-3 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                  >
+                                    <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                                    <span>Full Audit</span>
+                                  </button>
+
+                                  {listing.listing_type === 'project' ? (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleStartReservation(listing, farmer);
+                                      }}
+                                      className="py-2.5 px-3 rounded-xl text-xs font-black bg-amber-500 text-slate-950 hover:bg-amber-400 border border-amber-400 shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                    >
+                                      <Tag className="w-3.5 h-3.5" />
+                                      <span>Book Slot</span>
+                                    </button>
+                                  ) : (
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleContact(listing, farmer);
+                                      }}
+                                      className="py-2.5 px-3 rounded-xl text-xs font-black bg-emerald-600 text-white hover:bg-emerald-500 border border-emerald-400 shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                                    >
+                                      <span>Contact</span>
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            }
                           />
                         </motion.div>
                       </div>

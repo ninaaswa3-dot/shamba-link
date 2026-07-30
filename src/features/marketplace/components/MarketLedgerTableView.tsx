@@ -7,6 +7,8 @@ import SiloFillMeter from '../../../components/SiloFillMeter';
 import type { Kind } from '../../../lib/catalog';
 import type { Listing, Profile } from '../../../types';
 
+import { EinGlassBadge } from '../../../components/ui/ein-glass';
+
 interface MarketLedgerTableViewProps {
   listings: Listing[];
   profiles: Profile[];
@@ -150,10 +152,10 @@ export const MarketLedgerTableView: React.FC<MarketLedgerTableViewProps> = ({
 
                   {/* Escrow Status */}
                   <td className="py-4 px-4">
-                    <div className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-1 rounded-full text-[11px] font-bold">
-                      <Vault className="w-3 h-3 text-emerald-700" />
+                    <EinGlassBadge variant="emerald" className="text-[11px] font-bold shadow-sm">
+                      <Vault className="w-3 h-3 text-emerald-300" />
                       <span>M-PESA Protected</span>
-                    </div>
+                    </EinGlassBadge>
                   </td>
 
                   {/* Ready Date */}
@@ -166,7 +168,7 @@ export const MarketLedgerTableView: React.FC<MarketLedgerTableViewProps> = ({
                     <div className="flex items-center justify-end gap-2">
                       <button
                         onClick={() => onOpenDetails(listing)}
-                        className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-200 transition-colors"
+                        className="p-2 rounded-xl bg-white/60 backdrop-blur-md hover:bg-white/90 text-slate-700 border border-emerald-200/50 shadow-xs transition-all hover:scale-105 active:scale-95 cursor-pointer"
                         title="Inspect Batch"
                       >
                         <Eye className="w-4 h-4 text-emerald-700" />
@@ -174,14 +176,14 @@ export const MarketLedgerTableView: React.FC<MarketLedgerTableViewProps> = ({
                       {isProject ? (
                         <button
                           onClick={() => onStartReservation(listing, farmer)}
-                          className="px-3 py-1.5 rounded-xl text-xs font-black bg-amber-500 text-slate-950 hover:bg-amber-400 border border-amber-400 shadow-sm transition-all"
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-amber-500/90 to-amber-400/90 text-slate-950 hover:from-amber-400 hover:to-amber-300 border border-amber-300/60 shadow-[0_2px_10px_rgba(245,158,11,0.25)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
                         >
                           Book Slot
                         </button>
                       ) : (
                         <button
                           onClick={() => onContact(listing, farmer)}
-                          className="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition-all"
+                          className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-600/90 to-teal-600/90 text-white hover:from-emerald-500 hover:to-teal-500 border border-emerald-400/40 shadow-[0_2px_10px_rgba(16,185,129,0.25)] transition-all hover:scale-105 active:scale-95 cursor-pointer"
                         >
                           Contact
                         </button>

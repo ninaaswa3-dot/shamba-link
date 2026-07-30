@@ -22,7 +22,7 @@ import {
 import React from "react";
 
 
-import { cn } from "@/lib/utils";
+import { cn } from "../../lib/utils";
 
 // Constants for better maintainability
 const GLASS_SHADOW_LIGHT =
@@ -101,7 +101,7 @@ const liquidButtonVariants = cva(
   }
 );
 
-export type LiquidButtonProps = ButtonProps &
+export type LiquidButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
   VariantProps<typeof liquidButtonVariants>;
 
 function LiquidButton({

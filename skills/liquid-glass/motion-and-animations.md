@@ -1,92 +1,60 @@
-# Liquid Glass Motion & Animations Guide
+# Liquid Glass Motion & Animation Integrations (v2.0)
 
 > **Skill Module**: `liquid-glass / motion-and-animations`  
-> **Source Link**: [Ein UI Motion Docs](https://ui.eindev.ir/docs)  
+
+Combining Liquid Glass surfaces with Framer Motion / Motion 12 adds tactile spring physics, interactive spatial tilt, and smooth layout transitions.
 
 ---
 
-## 📌 Animation Philosophy
+## 🌀 1. Interactive 3D Cursor Tilt Physics
 
-The key to **Liquid Glass Animations** is combining organic fluid physics (`framer-motion` springs) with backdrop filters and dynamic specular light positioning. 
-
----
-
-## 🌊 1. Interactive Fluid Glass Card
-
-Card with cursor-reactive dynamic glow position and floating spring animation:
+Use Motion values (`useMotionValue`, `useTransform`, `useSpring`) to map cursor relative coordinates into spatial 3D rotation (`rotateX`, `rotateY`).
 
 ```tsx
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import React from "react";
+import { motion, useMotionValue, useTransform, useSpring } from "motion/react";
 
-export const InteractiveGlassCard = ({ title, content }: { title: string; content: string }) => {
-  const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
+export const Glass3DTiltWrapper = ({ children }: { children: React.ReactNode }) => {
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  // Map mouse offsets to degrees of 3D tilt
+  const springConfig = { stiffness: 350, damping: 25 };
+  const rotateX = useSpring(useTransform(mouseY, [-150, 150], [12, -12]), springConfig);
+  const rotateY = useSpring(useTransform(mouseX, [-150, 150], [-12, 12]), springConfig);
+
+  // Dynamic light reflection shift
+  const shineOpacity = useSpring(useTransform(mouseY, [-150, 150], [0.15, 0.45]), springConfig);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    setMousePos({ x, y });
+    mouseX.set(e.clientX - rect.left - rect.width / 2);
+    mouseY.set(e.clientY - rect.top - rect.height / 2);
+  };
+
+  const handleMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
   };
 
   return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      whileHover={{ scale: 1.02, y: -5 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="relative rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl shadow-2xl overflow-hidden cursor-pointer group"
-    >
-      {/* Interactive Radial Light Spot */}
-      <div
-        className="absolute inset-0 pointer-events-none transition-opacity duration-300 opacity-0 group-hover:opacity-100"
-        style={{
-          background: `radial-gradient(400px circle at ${mousePos.x}% ${mousePos.y}%, rgba(6, 182, 212, 0.25), transparent 80%)`,
-        }}
-      />
+    <div style={{ perspective: "1000px" }}>
+      <motion.div
+        style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        className="relative group rounded-3xl border border-white/20 bg-white/10 p-8 backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden"
+      >
+        {/* Dynamic Specular Light Reflection */}
+        <motion.div
+          style={{ opacity: shineOpacity }}
+          className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/30 via-white/5 to-transparent pointer-events-none"
+        />
 
-      <h3 className="text-xl font-bold text-white mb-2">{title}</h3>
-      <p className="text-sm text-white/70">{content}</p>
-    </motion.div>
-  );
-};
-```
-
----
-
-## 🔀 2. Liquid Glass Tab Switcher with Shared Layout (`layoutId`)
-
-Smooth fluid tab indicator sliding behind glass tabs:
-
-```tsx
-import React, { useState } from "react";
-import { motion } from "framer-motion";
-
-const tabs = ["Overview", "Features", "Analytics", "Settings"];
-
-export const LiquidGlassTabs = () => {
-  const [activeTab, setActiveTab] = useState("Overview");
-
-  return (
-    <div className="inline-flex items-center gap-1 rounded-xl p-1.5 bg-white/10 backdrop-blur-xl border border-white/20 shadow-lg">
-      {tabs.map((tab) => {
-        const isActive = activeTab === tab;
-        return (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className="relative px-4 py-2 text-sm font-medium text-white/70 hover:text-white transition-colors duration-200"
-          >
-            {isActive && (
-              <motion.div
-                layoutId="liquid-active-pill"
-                transition={{ type: "spring", stiffness: 500, damping: 35 }}
-                className="absolute inset-0 rounded-lg bg-white/20 backdrop-blur-md border border-white/30 shadow-[0_2px_8px_rgba(0,0,0,0.2)]"
-              />
-            )}
-            <span className="relative z-10">{tab}</span>
-          </button>
-        );
-      })}
+        <div style={{ transform: "translateZ(30px)" }}>
+          {children}
+        </div>
+      </motion.div>
     </div>
   );
 };
@@ -94,8 +62,81 @@ export const LiquidGlassTabs = () => {
 
 ---
 
-## 🚀 Performance Rules for Backdrop Filters
+## 🔀 2. AnimatePresence Exit Transitions & Modal Scaling
 
-1. **Avoid Nesting Backdrop Filters**: Never put a `backdrop-blur` container inside another `backdrop-blur` container unless necessary, as browser composite layers will duplicate blur passes and lower FPS.
-2. **GPU acceleration**: Ensure elements with backdrop-filter use `will-change: transform` or `transform: translateZ(0)` during heavy animations.
-3. **Limit Filter Radius**: Keep `backdrop-filter: blur()` between `8px` and `24px`. Extremely high blur values (e.g. `100px`) degrade performance on low-end mobile devices.
+Ensure glass dialogs and floating popovers execute smooth backdrop opacity and scale transitions on mount and unmount:
+
+```tsx
+import React from "react";
+import { motion, AnimatePresence } from "motion/react";
+
+export const GlassModalContainer = ({
+  isOpen,
+  onClose,
+  children,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  children: React.ReactNode;
+}) => (
+  <AnimatePresence mode="wait">
+    {isOpen && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        {/* Backdrop Blur */}
+        <motion.div
+          key="glass-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.3 }}
+          onClick={onClose}
+          className="fixed inset-0 bg-slate-950/70 backdrop-blur-xl"
+        />
+
+        {/* Modal Shell */}
+        <motion.div
+          key="glass-modal-shell"
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 15 }}
+          transition={{ type: "spring", stiffness: 350, damping: 25 }}
+          className="relative z-10 w-full max-w-lg rounded-3xl border border-white/20 bg-slate-900/80 p-7 backdrop-blur-2xl shadow-[0_24px_60px_rgba(0,0,0,0.6)]"
+        >
+          {children}
+        </motion.div>
+      </div>
+    )}
+  </AnimatePresence>
+);
+```
+
+---
+
+## 📜 3. Scroll-Linked Glass Blur & Navbar Compacting
+
+Dynamically adjust glass opacity and blur based on page scroll position using `useScroll` and `useTransform`:
+
+```tsx
+import React from "react";
+import { motion, useScroll, useTransform } from "motion/react";
+
+export const ScrollLinkedGlassHeader = ({ children }: { children: React.ReactNode }) => {
+  const { scrollY } = useScroll();
+  
+  // Transform scroll pixels (0 to 100px) to dynamic glass properties
+  const backdropBlur = useTransform(scrollY, [0, 100], ["blur(8px)", "blur(24px)"]);
+  const borderOpacity = useTransform(scrollY, [0, 100], ["rgba(255, 255, 255, 0.1)", "rgba(255, 255, 255, 0.25)"]);
+
+  return (
+    <motion.header
+      style={{
+        backdropFilter: backdropBlur,
+        borderColor: borderOpacity,
+      }}
+      className="fixed top-0 inset-x-0 z-40 border-b bg-slate-950/40 p-4 transition-colors"
+    >
+      {children}
+    </motion.header>
+  );
+};
+```

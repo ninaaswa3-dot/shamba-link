@@ -126,5 +126,40 @@ export interface EscrowContract {
   timestamp: number;
 }
 
+export interface ListingAuditLog {
+  id: string;
+  listing_id: string;
+  old_price?: number;
+  new_price?: number;
+  old_quantity?: number;
+  new_quantity?: number;
+  old_status?: string;
+  new_status?: string;
+  changed_by?: string;
+  changed_at: string;
+}
+
+export interface CountyCommodityAnalytics {
+  county: string;
+  unit: string;
+  total_active_listings: number;
+  total_volume_available: number;
+  avg_unit_price: number;
+  min_unit_price: number;
+  max_unit_price: number;
+  latest_listing_added: string;
+}
+
+export interface ExpandedActiveListing extends Listing {
+  farmer_name: string;
+  farmer_phone: string;
+  farmer_verified: boolean;
+  farm_name?: string;
+  farm_bio?: string;
+  farm_categories?: string[];
+  farmer_rating: number;
+}
+
+
 
 

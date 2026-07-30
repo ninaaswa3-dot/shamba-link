@@ -1,22 +1,23 @@
 ---
 name: liquid-glass
-description: Comprehensive skill guide for implementing Premium Liquid Glass UI & Glassmorphism Animation Effects (Ein UI / Shadcn Ecosystem) with Tailwind CSS, CSS backdrop filters, gradient glow layers, and Framer Motion.
+description: Master skill guide for Next-Gen Glassmorphism 3.0, WebGL Refraction Shaders, TypeUI CLI patterns, Aceternity UI 3D Cards & Glare Effects, Magic UI Border Beams & Canvas Particles, and Cursor AI system rules.
 ---
 
-# Premium Liquid Glass Animation Effect Skill Guide
+# Ultimate Liquid Glass, WebGL Refraction & 3D Visual Effects Skill Guide (v3.0)
 
 > **Skill Name**: `liquid-glass`  
-> **Source Library**: Ein UI (`ui.eindev.ir`) & Shadcn Registry Ecosystem (`@einui`)  
-> **Core Tech**: React 18/19, TypeScript, Tailwind CSS (v3/v4), Framer Motion / Motion, Lucide Icons  
-> **Reference Documentation**: [Ein UI Installation Docs](https://ui.eindev.ir/docs/installation)  
+> **Ecosystem Integration**: TypeUI CLI (`typeui.sh`), Aceternity UI (`ui.aceternity.com`), Magic UI (`magicui.design`), Cursor Directory (`cursor.directory`)  
+> **Core Tech**: React 18/19, TypeScript, Tailwind CSS (v3/v4), Framer Motion / Motion 12, Three.js, WebGL GLSL Shaders  
 
 ---
 
 ## 📌 Executive Summary
 
-The **Liquid Glass Animation Effect** (Ein UI design system) brings modern, sleek glassmorphism, dynamic fluid lighting, multi-layered backdrop blurs, ambient radial glows, and interactive motion effects into React and Next.js applications. Compatible with Shadcn UI and Tailwind CSS, it offers production-ready components and custom styling patterns to create wowed, state-of-the-art visual experiences.
-
-This skill equips developers and AI coding agents with complete guidelines, installation patterns, design tokens, CSS variable configurations, and copy-paste component templates for implementing liquid glass effects flawlessly.
+The **Liquid Glass & WebGL Refraction Skill 3.0** synthesizes cutting-edge visual design patterns into a unified skill guide. It combines:
+- **TypeUI**: Pure CSS glassmorphism, multi-layered backdrop saturations, and specular top light reflections.
+- **Aceternity UI**: 3D spatial perspective tilt (`CardContainer`, `CardItem` with `translateZ`), Glare reflection flares, and Wobble spring physics.
+- **Magic UI**: Continuous Border Beam gradient paths, Neon Backlight cards, and HTML5 Canvas particle systems.
+- **WebGL & Shaders**: Real-time fluid displacement, chromatic aberration glass refraction, and Cursor `.cursorrules` AI instructions.
 
 ---
 
@@ -24,102 +25,60 @@ This skill equips developers and AI coding agents with complete guidelines, inst
 
 | Module | Description | File Link |
 | :--- | :--- | :--- |
-| 🚀 **Installation & Setup** | CLI commands (`@einui` registry), manual installation, `components.json` setup, and dependencies | [`installation-and-setup.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/installation-and-setup.md) |
-| 🎨 **Theming & Glass Effects** | CSS variables, backdrop blur levels, glow pulse keyframes, color schemes (Ocean, Aurora, Forest), and dark mode | [`theming-and-glass-effects.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/theming-and-glass-effects.md) |
-| 🧩 **Component Recipes** | Production components: `GlassCard`, `GlassButton`, `GlassInput`, `GlassDialog`, `GlassTabs`, `GlassDock`, etc. | [`components-guide.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/components-guide.md) |
-| ⚡ **Motion & Animations** | Combining liquid glass with Framer Motion spring physics, hover glows, and exit transitions | [`motion-and-animations.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/motion-and-animations.md) |
+| 🚀 **Installation & Setup** | CLI commands (`@einui` registry), manual setup, `components.json`, dependencies | [`installation-and-setup.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/installation-and-setup.md) |
+| 🎨 **Theming & Glass Effects** | Tailwind v4 `@theme` variables, backdrop blur levels, noise textures (`feTurbulence`), glass presets (Frosted, Crystal, Chrome) | [`theming-and-glass-effects.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/theming-and-glass-effects.md) |
+| 🧩 **Component Recipes** | Production components: `GlassCard`, `GlassButton`, `GlassInput`, `GlassDialog`, `GlassPillNavbar`, `GlassNeumorphicBadge`, `LiquidGlassMetricsWidget` | [`components-guide.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/components-guide.md) |
+| ⚡ **Motion & Animations** | Motion 12 spring-physics tilt controls, hover glows, exit transitions, and scroll-linked blurs | [`motion-and-animations.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/motion-and-animations.md) |
+| 🔮 **3D Tilt & Refraction** | Spatial 3D tilt, cursor-following specular shimmers, SVG noise filters, and mobile fallbacks | [`advanced-glass-3d-and-refraction.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/advanced-glass-3d-and-refraction.md) |
+| 🎴 **Aceternity 3D Cards & Glare** | **[NEW]** `CardContainer`, `CardItem` depth parallax, dynamic Glare Card flares, and Wobble cards | [`aceternity-3d-cards-and-glare.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/aceternity-3d-cards-and-glare.md) |
+| 🌟 **Magic UI Beams & Canvas** | **[NEW]** Border Beam continuous gradient path travel, Neon Backlights, and Canvas particles | [`magicui-beams-and-canvas-particles.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/magicui-beams-and-canvas-particles.md) |
+| 🧪 **WebGL Shaders & Cursor Rules** | **[NEW]** GLSL chromatic aberration shaders, Three.js fluid displacement canvas, and `.cursorrules` prompts | [`webgl-refraction-and-shaders.md`](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/webgl-refraction-and-shaders.md) |
 
 ---
 
 ## ⚡ Quickstart Cheat Sheet
 
-### 1. Add Registry Namespace (`components.json`)
-```json
-{
-  "registries": {
-    "@einui": "https://ui.eindev.ir/r/{name}.json"
-  }
-}
-```
-
-### 2. Install Components via CLI
-```bash
-# Single component
-npx shadcn@latest add @einui/glass-card
-
-# Multiple components
-npx shadcn@latest add @einui/glass-button @einui/glass-input @einui/glass-tabs
-```
-
-### 3. Core Liquid Glass Utility CSS (`globals.css`)
-```css
-@layer utilities {
-  .liquid-glass {
-    position: relative;
-    background: rgba(255, 255, 255, 0.05);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-  }
-
-  .liquid-glass-glow {
-    position: relative;
-  }
-
-  .liquid-glass-glow::before {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border-radius: inherit;
-    background: linear-gradient(135deg, rgba(6, 182, 212, 0.3), rgba(147, 51, 234, 0.3));
-    filter: blur(12px);
-    opacity: 0.7;
-    z-index: -1;
-    transition: opacity 0.3s ease;
-  }
-}
-```
-
-### 4. Basic Liquid Glass Card Component (`React + Framer Motion`)
+### 1. Aceternity-Style 3D Perspective Card System
 ```tsx
-import React from "react";
-import { motion } from "framer-motion";
+import { CardContainer, CardBody, CardItem } from "@/skills/liquid-glass/aceternity-3d-cards";
 
-export const GlassCard = ({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) => (
-  <motion.div
-    whileHover={{ y: -4, scale: 1.01 }}
-    transition={{ type: "spring", stiffness: 300, damping: 20 }}
-    className="relative group rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.37)] overflow-hidden"
-  >
-    {/* Ambient Glow */}
-    <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500/20 via-blue-500/20 to-purple-500/20 blur-xl opacity-50 group-hover:opacity-100 transition-opacity duration-500 -z-10" />
-    
-    {/* Specular Highlight Overlay */}
-    <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-white/20 to-transparent pointer-events-none" />
-
-    <h3 className="text-xl font-semibold text-white mb-2">{title}</h3>
-    {description && <p className="text-sm text-white/70 mb-4">{description}</p>}
-    <div className="relative z-10">{children}</div>
-  </motion.div>
+export const HeroProductCard = () => (
+  <CardContainer className="inter-var">
+    <CardBody className="bg-slate-900/70 border border-white/20 backdrop-blur-2xl rounded-3xl p-8 w-auto sm:w-[30rem] h-auto">
+      <CardItem translateZ="50" className="text-xl font-bold text-white">
+        Liquid Glass 3.0
+      </CardItem>
+      <CardItem translateZ="100" className="w-full mt-4">
+        <img src="/hero-glass.jpg" className="h-60 w-full object-cover rounded-xl" alt="3D Glass" />
+      </CardItem>
+    </CardBody>
+  </CardContainer>
 );
 ```
 
+### 2. Magic UI Border Beam Animation (`index.css`)
+```css
+@keyframes border-beam {
+  100% {
+    offset-distance: 100%;
+  }
+}
+
+.border-beam-path {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+```
+
 ---
 
-## 🛠️ Design Principles & Rules
+## 🛠️ Architectural Guardrails
 
-1. **Layered Depth**: Glassmorphism requires contrast behind the glass. Always place liquid glass cards over rich dark gradient backgrounds or ambient glowing orbs.
-2. **Specular Top Highlight**: Use `bg-gradient-to-b from-white/20 to-transparent` or pseudo-elements to simulate natural light reflecting off curved glass edges.
-3. **Subtle Borders**: Always use semi-transparent white/cyan borders (`border-white/20` or `border-cyan-500/30`) to give high definition to glass edges.
-4. **GPU Performance**: Rely on `backdrop-filter: blur()` and hardware-accelerated transforms (`translate3d`, `opacity`, `scale`).
-
----
-
-## 🔗 Related Resources
-
-- [Official Documentation](https://ui.eindev.ir/docs/installation)
-- [Installation Guide](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/installation-and-setup.md)
-- [Theming & Customization](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/theming-and-glass-effects.md)
-- [Component Recipes](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/components-guide.md)
-- [Motion & Animation Integrations](file:///c:/Users/DELL/Downloads/shamba%20link/skills/liquid-glass/motion-and-animations.md)
+1. **Depth Layering (`translateZ`)**: Use explicit `translateZ(...)` values on child items within 3D card containers to create distinct spatial parallax layers on hover.
+2. **GPU & Memory Optimization**: For HTML5 Canvas particles and Three.js WebGL shaders, always clean up animation frames (`cancelAnimationFrame`) and dispose of geometries/textures on component unmount (`useEffect` return cleanup).
+3. **Cursor System Prompts**: Always enforce GPU transforms (`translate3d`, `scale`, `opacity`) and `@supports` fallbacks when generating visual component code.

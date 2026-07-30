@@ -86,7 +86,7 @@ const generateUniqueId = (prefix: string): string =>
   `${prefix}-${Math.random().toString(36).substr(2, 9)}`;
 
 // Memoized FloatingPaths component
-const FloatingPaths = memo(function FloatingPaths({
+export const FloatingPaths = memo(function FloatingPaths({
   position,
 }: {
   position: number;

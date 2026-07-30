@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: shambalink_web
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://shamba_user:shamba_password@db:5432/shambalink
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - shamba-network
+    restart: unless-stopped
+
+  db:
+    image: postgres:15-alpine
+    container_name: shambalink_postgres
+    environment:
+      POSTGRES_DB: shambalink
+      POSTGRES_USER: shamba_user
+      POSTGRES_PASSWORD: shamba_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./supabase/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shamba_user -d shambalink"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - shamba-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  shamba-network:
+    driver: bridge

@@ -1,23 +1,19 @@
-# Liquid Glass Component Recipes & Implementation Guide
+# Liquid Glass Component Recipes & Implementation Guide (v2.0)
 
 > **Skill Module**: `liquid-glass / components-guide`  
-> **Source Link**: [Ein UI Components](https://ui.eindev.ir/docs/components/glass-card)  
+
+This guide provides hyper-premium React 19 component recipes featuring **Glassmorphism 2.0**.
 
 ---
 
-## 📌 Overview
-
-This guide provides clean, fully typed React components featuring the **Liquid Glass Effect**. Copy and adapt these components directly into your codebase under `@/components/ui/`.
-
----
-
-## 🃏 1. GlassCard (`glass-card.tsx`)
+## 🃏 1. Evolved GlassCard (`GlassCard.tsx`)
 
 ```tsx
 import React from "react";
 import { cn } from "@/lib/utils";
 
 interface GlassCardProps extends React.HTMLAttributes<HTMLDivElement> {
+  preset?: "frosted" | "crystal" | "chrome";
   glowColor?: "ocean" | "aurora" | "forest" | "sunset" | "none";
 }
 
@@ -29,26 +25,33 @@ const glowMap = {
   none: "",
 };
 
+const presetMap = {
+  frosted: "border-white/10 bg-white/5 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,0.35)]",
+  crystal: "border-white/25 bg-white/15 backdrop-blur-md shadow-[0_8px_32px_rgba(0,0,0,0.25)]",
+  chrome: "border-cyan-400/30 bg-slate-900/70 backdrop-blur-xl shadow-[0_16px_40px_rgba(0,0,0,0.5)]",
+};
+
 export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
-  ({ className, glowColor = "ocean", children, ...props }, ref) => {
+  ({ className, preset = "frosted", glowColor = "ocean", children, ...props }, ref) => {
     return (
       <div className="relative group" ref={ref} {...props}>
-        {/* Glow Orb */}
+        {/* Ambient Glow Orb */}
         {glowColor !== "none" && (
           <div
             className={cn(
-              "absolute -inset-1 rounded-2xl bg-gradient-to-r blur-xl opacity-60 group-hover:opacity-95 transition-opacity duration-500 -z-10",
+              "absolute -inset-1.5 rounded-3xl bg-gradient-to-r blur-2xl opacity-50 group-hover:opacity-100 transition-opacity duration-700 -z-10",
               glowMap[glowColor]
             )}
           />
         )}
 
-        {/* Liquid Glass Shell */}
+        {/* Glass Shell */}
         <div
           className={cn(
-            "relative rounded-2xl border border-white/20 bg-white/10 p-6 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.37)]",
-            "before:absolute before:inset-0 before:rounded-2xl before:bg-gradient-to-b before:from-white/20 before:to-transparent before:pointer-events-none",
-            "after:absolute after:inset-px after:rounded-[calc(1rem-1px)] after:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] after:pointer-events-none",
+            "relative rounded-3xl border p-6 transition-all duration-300 overflow-hidden",
+            "before:absolute before:inset-0 before:rounded-3xl before:bg-gradient-to-br before:from-white/20 before:via-white/5 before:to-transparent before:pointer-events-none",
+            "after:absolute after:inset-px after:rounded-[calc(1.5rem-1px)] after:shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)] after:pointer-events-none",
+            presetMap[preset],
             className
           )}
         >
@@ -59,171 +62,136 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
   }
 );
 GlassCard.displayName = "GlassCard";
-
-export const GlassCardHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-1.5 mb-4", className)} {...props} />
-);
-
-export const GlassCardTitle = ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-  <h3 className={cn("text-2xl font-bold tracking-tight text-white", className)} {...props} />
-);
-
-export const GlassCardDescription = ({ className, ...props }: React.HTMLAttributes<HTMLParagraphElement>) => (
-  <p className={cn("text-sm text-white/60 leading-relaxed", className)} {...props} />
-);
-
-export const GlassCardContent = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("pt-0", className)} {...props} />
-);
 ```
 
 ---
 
-## 🔘 2. GlassButton (`glass-button.tsx`)
+## 🚀 2. Floating GlassPillNavbar (`GlassPillNavbar.tsx`)
 
 ```tsx
 import React from "react";
-import { motion, HTMLMotionProps } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-interface GlassButtonProps extends Omit<HTMLMotionProps<"button">, "children"> {
-  variant?: "ocean" | "aurora" | "outline" | "ghost";
-  size?: "sm" | "md" | "lg";
-  children: React.ReactNode;
-}
-
-export const GlassButton = React.forwardRef<HTMLButtonElement, GlassButtonProps>(
-  ({ className, variant = "ocean", size = "md", children, ...props }, ref) => {
-    const sizeClasses = {
-      sm: "h-9 px-3.5 text-xs rounded-lg",
-      md: "h-11 px-5 text-sm rounded-xl",
-      lg: "h-13 px-7 text-base rounded-2xl",
-    };
-
-    const variantClasses = {
-      ocean:
-        "bg-gradient-to-r from-cyan-500/80 via-blue-500/80 to-purple-500/80 border border-white/30 text-white shadow-[0_4px_20px_rgba(59,130,246,0.4)] hover:shadow-[0_4px_30px_rgba(59,130,246,0.65)]",
-      aurora:
-        "bg-gradient-to-r from-purple-500/80 via-fuchsia-500/80 to-pink-500/80 border border-white/30 text-white shadow-[0_4px_20px_rgba(217,70,239,0.4)] hover:shadow-[0_4px_30px_rgba(217,70,239,0.65)]",
-      outline:
-        "bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/40 text-white backdrop-blur-md shadow-md",
-      ghost:
-        "bg-transparent hover:bg-white/10 text-white/80 hover:text-white border border-transparent",
-    };
-
-    return (
-      <motion.button
-        ref={ref}
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 400, damping: 17 }}
-        className={cn(
-          "relative inline-flex items-center justify-center font-medium transition-all duration-300 backdrop-blur-xl overflow-hidden cursor-pointer",
-          sizeClasses[size],
-          variantClasses[variant],
-          className
-        )}
-        {...props}
-      >
-        <span className="relative z-10 flex items-center gap-2">{children}</span>
-      </motion.button>
-    );
-  }
-);
-GlassButton.displayName = "GlassButton";
-```
-
----
-
-## ⌨️ 3. GlassInput (`glass-input.tsx`)
-
-```tsx
-import React from "react";
-import { cn } from "@/lib/utils";
-
-export interface GlassInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+interface NavItem {
+  id: string;
+  label: string;
   icon?: React.ReactNode;
 }
 
-export const GlassInput = React.forwardRef<HTMLInputElement, GlassInputProps>(
-  ({ className, icon, type, ...props }, ref) => {
-    return (
-      <div className="relative flex items-center w-full">
-        {icon && <div className="absolute left-3.5 text-white/50 pointer-events-none z-10">{icon}</div>}
-        <input
-          type={type}
-          className={cn(
-            "flex h-11 w-full rounded-xl border border-white/15 bg-white/5 px-4 text-sm text-white placeholder:text-white/40 backdrop-blur-xl transition-all duration-300",
-            "focus:border-cyan-400/60 focus:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-500/30",
-            "disabled:cursor-not-allowed disabled:opacity-50",
-            icon && "pl-10",
-            className
-          )}
-          ref={ref}
-          {...props}
-        />
+export const GlassPillNavbar = ({
+  items,
+  activeId,
+  onSelect,
+}: {
+  items: NavItem[];
+  activeId: string;
+  onSelect: (id: string) => void;
+}) => {
+  return (
+    <nav className="fixed top-6 left-1/2 -translate-x-1/2 z-50">
+      <div className="flex items-center gap-1.5 rounded-full border border-white/20 bg-slate-900/60 p-2 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.45)]">
+        {items.map((item) => {
+          const isActive = item.id === activeId;
+          return (
+            <button
+              key={item.id}
+              onClick={() => onSelect(item.id)}
+              className={cn(
+                "relative flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-semibold transition-colors cursor-pointer",
+                isActive ? "text-white" : "text-white/60 hover:text-white"
+              )}
+            >
+              {isActive && (
+                <motion.div
+                  layoutId="glass-active-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 25 }}
+                  className="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-500/80 via-blue-500/80 to-purple-500/80 border border-white/30 shadow-[0_4px_20px_rgba(6,182,212,0.4)]"
+                />
+              )}
+              <span className="relative z-10 flex items-center gap-2">
+                {item.icon}
+                {item.label}
+              </span>
+            </button>
+          );
+        })}
       </div>
-    );
-  }
-);
-GlassInput.displayName = "GlassInput";
+    </nav>
+  );
+};
 ```
 
 ---
 
-## 🪟 4. GlassDialog (`glass-dialog.tsx`)
+## 🏷️ 3. GlassNeumorphicBadge (`GlassNeumorphicBadge.tsx`)
 
 ```tsx
 import React from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface GlassDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  children: React.ReactNode;
-}
+export const GlassNeumorphicBadge = ({
+  label,
+  variant = "cyan",
+}: {
+  label: string;
+  variant?: "cyan" | "emerald" | "amber" | "purple";
+}) => {
+  const variantStyles = {
+    cyan: "border-cyan-400/30 text-cyan-300 bg-cyan-500/10 shadow-[0_0_15px_rgba(6,182,212,0.3)]",
+    emerald: "border-emerald-400/30 text-emerald-300 bg-emerald-500/10 shadow-[0_0_15px_rgba(16,185,129,0.3)]",
+    amber: "border-amber-400/30 text-amber-300 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.3)]",
+    purple: "border-purple-400/30 text-purple-300 bg-purple-500/10 shadow-[0_0_15px_rgba(168,85,247,0.3)]",
+  };
 
-export const GlassDialog: React.FC<GlassDialogProps> = ({ isOpen, onClose, title, children }) => {
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-          {/* Dark Blurred Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="fixed inset-0 bg-slate-950/70 backdrop-blur-md"
-          />
-
-          {/* Liquid Glass Dialog Container */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 15 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 15 }}
-            transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className="relative z-10 w-full max-w-lg rounded-2xl border border-white/20 bg-slate-900/80 p-6 backdrop-blur-2xl shadow-[0_16px_48px_rgba(0,0,0,0.5)] overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between border-b border-white/10 pb-4 mb-4">
-              <h2 className="text-xl font-bold text-white">{title}</h2>
-              <button
-                onClick={onClose}
-                className="rounded-lg p-1.5 text-white/60 hover:bg-white/10 hover:text-white transition-colors"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {/* Body */}
-            <div>{children}</div>
-          </motion.div>
-        </div>
+    <span
+      className={cn(
+        "inline-flex items-center px-3 py-1 rounded-full border text-[11px] font-bold uppercase tracking-wider backdrop-blur-md",
+        variantStyles[variant]
       )}
-    </AnimatePresence>
+    >
+      <span className="w-1.5 h-1.5 rounded-full bg-current mr-2 animate-pulse" />
+      {label}
+    </span>
+  );
+};
+```
+
+---
+
+## 📊 4. LiquidGlassMetricsWidget (`LiquidGlassMetricsWidget.tsx`)
+
+```tsx
+import React from "react";
+import { TrendingUp } from "lucide-react";
+import { GlassCard } from "./GlassCard";
+
+export const LiquidGlassMetricsWidget = ({
+  title,
+  value,
+  change,
+}: {
+  title: string;
+  value: string;
+  change: string;
+}) => {
+  return (
+    <GlassCard preset="chrome" glowColor="ocean" className="max-w-xs">
+      <div className="flex justify-between items-start mb-3">
+        <span className="text-xs font-bold uppercase tracking-wider text-cyan-300/80">{title}</span>
+        <div className="p-2 rounded-xl bg-cyan-500/10 border border-cyan-400/20 text-cyan-400">
+          <TrendingUp className="w-4 h-4" />
+        </div>
+      </div>
+      <div className="text-3xl font-black text-white font-mono tracking-tight mb-2">{value}</div>
+      <div className="flex items-center text-xs font-semibold text-emerald-400">
+        <span className="bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-md mr-1.5">
+          {change}
+        </span>
+        <span>vs. last month</span>
+      </div>
+    </GlassCard>
   );
 };
 ```

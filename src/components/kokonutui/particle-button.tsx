@@ -1,26 +1,12 @@
-import React from 'react';
-"use client";
-
-/**
- * @author: @dorianbaffier
- * @description: Particle Button
- * @version: 1.0.0
- * @date: 2025-06-26
- * @license: MIT
- * @website: https://kokonutui.com
- * @github: https://github.com/kokonut-labs/kokonutui
- */
-
+import React, { type RefObject, useRef, useState } from "react";
 import { MousePointerClick } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type RefObject, useRef, useState } from "react";
-import type { ButtonProps } from "@/components/ui/button";
+import { cn } from "../../lib/utils";
 
-import { cn } from "@/lib/utils";
-
-interface ParticleButtonProps extends ButtonProps {
+export interface ParticleButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   onSuccess?: () => void;
   successDuration?: number;
+  children?: React.ReactNode;
 }
 
 function SuccessParticles({
@@ -43,7 +29,7 @@ function SuccessParticles({
             x: [0, (i % 2 ? 1 : -1) * (Math.random() * 50 + 20)],
             y: [0, -Math.random() * 50 - 20],
           }}
-          className="fixed h-1 w-1 rounded-full bg-black dark:bg-white"
+          className="fixed h-1 w-1 rounded-full bg-emerald-400 dark:bg-white"
           initial={{
             scale: 0,
             x: 0,
@@ -75,9 +61,11 @@ export default function ParticleButton({
 
   const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
     setShowParticles(true);
+    if (onClick) onClick(e);
 
     setTimeout(() => {
       setShowParticles(false);
+      if (onSuccess) onSuccess();
     }, successDuration);
   };
 
@@ -88,8 +76,9 @@ export default function ParticleButton({
           buttonRef={buttonRef as RefObject<HTMLButtonElement>}
         />
       )}
-      <button className={cn(
-          "relative",
+      <button
+        className={cn(
+          "relative inline-flex items-center gap-2",
           showParticles && "scale-95",
           "transition-transform duration-100",
           className

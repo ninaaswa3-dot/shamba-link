@@ -1,135 +1,97 @@
-# Liquid Glass Theming & Glass Effects Guide
+# Liquid Glass Theming & Glass Effects Guide (v2.0)
 
 > **Skill Module**: `liquid-glass / theming-and-glass-effects`  
-> **Source Link**: [Ein UI Docs - Theming](https://ui.eindev.ir/docs/theming)  
 
 ---
 
-## 📌 Design Tokens & CSS Variables
+## 🎨 1. Glass Presets & Color Variants
 
-Ein UI Liquid Glass relies on CSS custom properties (variables) to maintain theme consistency and easily toggle transparency levels, glow colors, and text contrast.
+Glassmorphism 2.0 introduces three distinct material surface presets:
 
-### Global CSS Variables (`globals.css`)
+| Glass Variant | Backdrop Blur & Opacity | Border & Highlight | Best Use Cases |
+| :--- | :--- | :--- | :--- |
+| **Frosted Glass** | `backdrop-blur-3xl`, `bg-white/5` | `border-white/10`, subtle shadow | Heavy content cards, modal backdrops, dense tables |
+| **Ultra-Clear Crystal** | `backdrop-blur-md`, `bg-white/15` | `border-white/30`, high specular top gradient | Floating action buttons, hero badges, tooltips |
+| **Metallic Chrome Glass** | `backdrop-blur-xl`, `bg-slate-900/60` | `border-cyan-400/30`, neon ambient glow | Analytics metric widgets, status indicators, premium controls |
+
+---
+
+## 🔮 2. Tailwind v4 Theme Setup (`index.css`)
+
+Integrate glass tokens directly inside Tailwind CSS v4 using the CSS-first `@theme` syntax:
 
 ```css
-:root {
-  /* Glass Surfaces */
-  --glass-bg: rgba(255, 255, 255, 0.05);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-highlight: rgba(255, 255, 255, 0.2);
-  --glass-blur: 16px;
+@theme {
+  --color-glass-frosted-bg: rgba(255, 255, 255, 0.05);
+  --color-glass-crystal-bg: rgba(255, 255, 255, 0.15);
+  --color-glass-chrome-bg: rgba(15, 23, 42, 0.65);
 
-  /* Ambient Glow Gradients */
-  --glow-cyan: rgba(6, 182, 212, 0.35);
-  --glow-blue: rgba(59, 130, 246, 0.35);
-  --glow-purple: rgba(147, 51, 234, 0.35);
-  --glow-pink: rgba(236, 72, 153, 0.35);
-  --glow-emerald: rgba(16, 185, 129, 0.35);
+  --color-glass-border-subtle: rgba(255, 255, 255, 0.12);
+  --color-glass-border-prominent: rgba(255, 255, 255, 0.25);
+  --color-glass-border-cyan: rgba(6, 182, 212, 0.35);
 
-  /* Typography Colors */
-  --text-primary: rgba(255, 255, 255, 0.95);
-  --text-secondary: rgba(255, 255, 255, 0.70);
-  --text-muted: rgba(255, 255, 255, 0.50);
+  --shadow-glass-depth: 0 16px 40px 0 rgba(0, 0, 0, 0.45);
+  --shadow-glass-inset: inset 0 1px 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+@layer utilities {
+  .glass-preset-frosted {
+    background: var(--color-glass-frosted-bg);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--color-glass-border-subtle);
+    box-shadow: var(--shadow-glass-depth), var(--shadow-glass-inset);
+  }
+
+  .glass-preset-crystal {
+    background: var(--color-glass-crystal-bg);
+    backdrop-filter: blur(12px) saturate(200%);
+    -webkit-backdrop-filter: blur(12px) saturate(200%);
+    border: 1px solid var(--color-glass-border-prominent);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3), var(--shadow-glass-inset);
+  }
+
+  .glass-preset-chrome {
+    background: var(--color-glass-chrome-bg);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid var(--color-glass-border-cyan);
+    box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.5), inset 0 1px 1px 0 rgba(6, 182, 212, 0.3);
+  }
 }
 ```
 
 ---
 
-## 💎 Transparency & Blur Presets
+## 🌌 3. SVG Noise & Caustic Texture Overlays
 
-Adjust transparency levels and blur intensities depending on component hierarchy:
+Adding subtle micro-grain noise transforms flat CSS blur into authentic physical frosted glass.
 
-| Tier | Background | Blur | CSS Class | Ideal Use Case |
-| :--- | :--- | :--- | :--- | :--- |
-| **Glass Light** | `rgba(255, 255, 255, 0.02)` | `blur(12px)` | `.glass-light` | Background wrappers, subtle tooltips, secondary tags |
-| **Glass Medium** | `rgba(255, 255, 255, 0.06)` | `blur(16px)` | `.glass-medium` | Cards, buttons, navigation bars, dropdowns |
-| **Glass Solid** | `rgba(255, 255, 255, 0.12)` | `blur(24px)` | `.glass-solid` | Modals, dialog overlays, sidebars, active tabs |
+### SVG Noise Filter Definition
+Include this hidden SVG in your root layout (`App.tsx` or `index.html`):
+```html
+<svg class="pointer-events-none fixed inset-0 opacity-0 -z-50" aria-hidden="true">
+  <filter id="glass-noise-filter">
+    <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+    <feColorMatrix type="saturate" values="0" />
+  </filter>
+</svg>
+```
 
-### CSS Implementation Presets
-
+### Noise Overlay Class (`index.css`)
 ```css
-/* Light Translucency */
-.glass-light {
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.glass-noise-overlay {
+  position: relative;
 }
 
-/* Medium Translucency (Default) */
-.glass-medium {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+.glass-noise-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  filter: url('#glass-noise-filter');
+  opacity: 0.035;
+  pointer-events-none: none;
+  z-index: 1;
 }
-
-/* Opaque / High Contrast Translucency */
-.glass-solid {
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-}
-```
-
----
-
-## 🎨 Curated Color Schemes
-
-Use pre-configured color themes for ambient glow effects and liquid borders:
-
-### 1. 🌊 Ocean Theme (Cyan + Blue)
-```tsx
-export const OceanGlow = () => (
-  <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500/30 via-blue-500/30 to-purple-500/30 blur-xl opacity-70 -z-10" />
-);
-```
-
-### 2. 🌌 Aurora Theme (Purple + Pink)
-```tsx
-export const AuroraGlow = () => (
-  <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-purple-500/30 via-fuchsia-500/30 to-pink-500/30 blur-xl opacity-70 -z-10" />
-);
-```
-
-### 3. 🌲 Forest Theme (Emerald + Teal)
-```tsx
-export const ForestGlow = () => (
-  <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-emerald-500/30 via-teal-500/30 to-cyan-500/30 blur-xl opacity-70 -z-10" />
-);
-```
-
-### 4. 🌅 Sunset Theme (Amber + Rose)
-```tsx
-export const SunsetGlow = () => (
-  <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-amber-500/30 via-orange-500/30 to-rose-500/30 blur-xl opacity-70 -z-10" />
-);
-```
-
----
-
-## 💡 Liquid Glass Specular & Reflection Effects
-
-To create a **true liquid glass material effect**, apply double-layer pseudo elements:
-1. **Outer Ambient Blur**: An oversized blurred gradient behind the card.
-2. **Inner Specular Border**: A subtle top-down white linear gradient simulating light hitting glass.
-
-```tsx
-export const LiquidGlassWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="relative mb-8">
-    {/* 1. Ambient Glow Backdrop */}
-    <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-cyan-500/30 via-blue-500/30 to-purple-500/30 blur-xl opacity-70 pointer-events-none" />
-
-    {/* 2. Glass Surface Container */}
-    <div className="relative rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl shadow-[0_8px_32px_rgba(0,0,0,0.37)] 
-      before:absolute before:inset-0 before:rounded-2xl before:bg-gradient-to-b before:from-white/20 before:to-transparent before:pointer-events-none 
-      after:absolute after:inset-px after:rounded-[calc(1rem-1px)] after:shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)] after:pointer-events-none"
-    >
-      <div className="relative z-10 p-6">
-        {children}
-      </div>
-    </div>
-  </div>
-);
 ```

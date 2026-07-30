@@ -453,3 +453,113 @@ VALUES
   ('chan_alerts', '📢 Market Price & Harvest Alerts', 'Real-time county market prices and fresh harvest notifications', 'announcement', false)
 ON CONFLICT (id) DO NOTHING;
 
+-- ============================================================================
+-- SOFTWARE ENGINEERING SKILL EVOLUTIONS: INDEXES, VIEWS, & AUDIT TRAIL LOGS
+-- ============================================================================
+
+-- 1. Performance & Spatial Composite Indexes
+CREATE INDEX IF NOT EXISTS idx_listings_county_status ON listings (county, status);
+CREATE INDEX IF NOT EXISTS idx_listings_geo ON listings (latitude, longitude) WHERE latitude IS NOT NULL AND longitude IS NOT NULL;
+CREATE INDEX IF NOT EXISTS idx_listings_farmer ON listings (farmer_id, status);
+CREATE INDEX IF NOT EXISTS idx_orders_buyer_status ON orders (buyer_id, fulfillment_state);
+CREATE INDEX IF NOT EXISTS idx_rfqs_county_status ON rfqs (county, status);
+
+-- 2. Security & Abstraction Layer: Expanded Active Listings View
+CREATE OR REPLACE VIEW v_active_listings_expanded AS
+SELECT 
+    l.id AS listing_id,
+    l.title,
+    l.description,
+    l.price,
+    l.unit,
+    l.quantity,
+    l.listing_type,
+    l.image_url,
+    l.status,
+    l.ready_date,
+    l.deposit_percentage,
+    l.county,
+    l.location_name,
+    l.latitude,
+    l.longitude,
+    l.created_at AS listing_created_at,
+    -- Farmer Profile Abstraction (Eliminates orphan profile fallback bugs)
+    p.id AS farmer_id,
+    p.full_name AS farmer_name,
+    p.phone_number AS farmer_phone,
+    p.verified_status AS farmer_verified,
+    fp.farm_name,
+    fp.bio AS farm_bio,
+    fp.categories AS farm_categories,
+    COALESCE(fp.rating_avg, 0) AS farmer_rating
+FROM listings l
+JOIN profiles p ON l.farmer_id = p.id
+LEFT JOIN farmer_profiles fp ON p.id = fp.user_id
+WHERE l.status = 'active';
+
+-- 3. OLAP Data Pipelines: County Commodity Market Analytics View
+CREATE OR REPLACE VIEW v_county_commodity_analytics AS
+SELECT 
+    l.county,
+    l.unit,
+    COUNT(l.id) AS total_active_listings,
+    SUM(l.quantity) AS total_volume_available,
+    ROUND(AVG(l.price), 2) AS avg_unit_price,
+    MIN(l.price) AS min_unit_price,
+    MAX(l.price) AS max_unit_price,
+    MAX(l.created_at) AS latest_listing_added
+FROM listings l
+WHERE l.status = 'active' AND l.county IS NOT NULL
+GROUP BY l.county, l.unit;
+
+-- 4. Audit Trail Automation: Listing Change Audit Logs
+CREATE TABLE IF NOT EXISTS listing_audit_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    listing_id UUID REFERENCES listings(id) ON DELETE CASCADE NOT NULL,
+    old_price NUMERIC,
+    new_price NUMERIC,
+    old_quantity INTEGER,
+    new_quantity INTEGER,
+    old_status TEXT,
+    new_status TEXT,
+    changed_by UUID REFERENCES profiles(id) ON DELETE SET NULL,
+    changed_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+);
+
+CREATE OR REPLACE FUNCTION audit_listing_changes()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF (OLD.price IS DISTINCT FROM NEW.price) OR 
+       (OLD.quantity IS DISTINCT FROM NEW.quantity) OR 
+       (OLD.status IS DISTINCT FROM NEW.status) THEN
+        INSERT INTO listing_audit_logs (
+            listing_id,
+            old_price,
+            new_price,
+            old_quantity,
+            new_quantity,
+            old_status,
+            new_status,
+            changed_at
+        ) VALUES (
+            NEW.id,
+            OLD.price,
+            NEW.price,
+            OLD.quantity,
+            NEW.quantity,
+            OLD.status,
+            NEW.status,
+            NOW()
+        );
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_audit_listing_changes ON listings;
+CREATE TRIGGER trg_audit_listing_changes
+AFTER UPDATE ON listings
+FOR EACH ROW
+EXECUTE FUNCTION audit_listing_changes();
+
+
