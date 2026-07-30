@@ -10,6 +10,7 @@ import { generatePoultryGrowthCurve, calculateGestationSchedule } from '../utils
 import SiloFillMeter from '../components/SiloFillMeter';
 import WeatherInsights from '../components/WeatherInsights';
 import AIAgronomist from '../components/AIAgronomist';
+import { BklitGauge, BklitAreaChart, BklitHeatmapGrid } from '../components/ui/bklit-charts';
 
 /* ─────────────────────────────────────────────────────
    Zod Schemas for Secure Validation
@@ -204,6 +205,23 @@ export default function FarmerPortal() {
             <Sparkles className="w-4 h-4 text-white" /> Request Farm Verification
           </button>
         )}
+      </div>
+
+      {/* Bklit UI Analytics Dials & County Harvest Heatmap Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <BklitGauge value={88} title="Soil Moisture Index" unit="%" />
+        <BklitGauge value={94} title="Silo Storage Capacity" unit="%" />
+        <div className="bg-slate-900/80 rounded-3xl p-4 border border-white/10">
+          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400 block mb-2">Regional County Yield Density</span>
+          <BklitHeatmapGrid
+            data={[
+              { label: 'Nakuru', value: 92 },
+              { label: 'Meru', value: 78 },
+              { label: 'Eldoret', value: 85 },
+              { label: 'Nyeri', value: 64 },
+            ]}
+          />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

@@ -52,6 +52,7 @@ import type { Listing, Profile } from '../types';
 import { LiquidGlassCard, LiquidButton } from '../components/kokonutui/liquid-glass-card';
 import { FloatingPaths } from '../components/kokonutui/background-paths';
 import { LiquidFlipCard } from '../components/ui/liquid-flip-card';
+import { CardFlipProduce } from '../components/ui/card-flip-produce';
 
 export default function Marketplace() {
   const navigate = useNavigate();

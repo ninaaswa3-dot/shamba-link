@@ -27,6 +27,8 @@ import { NeonGradientCard } from '../components/ui/neon-gradient-card';
 import { GlassParticlesContainer } from '../components/ui/glass-particles';
 import { AttractButton } from '../components/kokonutui/attract-button';
 import { MorphicNavbar } from '../components/kokonutui/morphic-navbar';
+import FlowField from '../components/kokonutui/flow-field';
+import { BklitLiveLineChart } from '../components/ui/bklit-charts';
 
 
 const LIVE_TICKERS = [
@@ -104,11 +106,21 @@ export default function Landing() {
           </div>
 
           {!isScrolled && (
-            <div className="hidden md:flex items-center gap-8 text-[14px] font-semibold text-emerald-100/70">
-              {["Marketplace", "Farmer Hub", "B2B Procurement", "M-PESA Safeguard"].map((l) => (
-                <a key={l} className="hover:text-emerald-400 transition-colors cursor-pointer">{l}</a>
-              ))}
-            </div>
+            <MorphicNavbar
+              items={[
+                { id: 'marketplace', label: 'Marketplace', icon: Layers },
+                { id: 'farmer', label: 'Farmer Hub', icon: Wheat },
+                { id: 'b2b', label: 'B2B Procurement', icon: Boxes },
+                { id: 'escrow', label: 'Escrow Vault', icon: Vault },
+              ]}
+              activeId="marketplace"
+              onSelect={(id) => {
+                if (id === 'farmer') handleEnterPlatform('farmer');
+                else if (id === 'marketplace') handleEnterPlatform('buyer');
+                else if (id === 'b2b') handleEnterPlatform('b2b_buyer');
+                else navigate('/platform/escrow');
+              }}
+            />
           )}
 
           <button
@@ -324,6 +336,37 @@ export default function Landing() {
               </div>
             </LiquidGlassCard>
 
+          </div>
+
+          {/* Bklit UI Live Streaming Commodity Market Ticker */}
+          <div className="mt-12 p-8 rounded-[2.5rem] bg-slate-950/85 border border-emerald-500/30 backdrop-blur-2xl shadow-2xl">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
+              <div>
+                <span className="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400 block mb-1">
+                  Bklit UI Analytics Stream
+                </span>
+                <h3 className="text-2xl font-bold text-white">Live Commodity Price Index (KES / Bag)</h3>
+              </div>
+              <div className="flex items-center gap-3 text-xs font-mono text-emerald-300">
+                <span className="px-3 py-1 bg-emerald-500/10 border border-emerald-500/30 rounded-full">Organic Maize +4.2%</span>
+                <span className="px-3 py-1 bg-teal-500/10 border border-teal-500/30 rounded-full">Hass Avocado +8.1%</span>
+              </div>
+            </div>
+            <BklitLiveLineChart
+              data={[
+                { time: '10:00', price: 3400 },
+                { time: '10:15', price: 3420 },
+                { time: '10:30', price: 3390 },
+                { time: '10:45', price: 3450 },
+                { time: '11:00', price: 3480 },
+                { time: '11:15', price: 3510 },
+                { time: '11:30', price: 3540 },
+              ]}
+              index="time"
+              category="price"
+              color="#10b981"
+              height={220}
+            />
           </div>
         </div>
       </section>
