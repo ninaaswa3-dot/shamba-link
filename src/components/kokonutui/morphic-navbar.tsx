@@ -1,76 +1,63 @@
-"use client";
+import React from "react";
+import { motion } from "framer-motion";
+import { cn } from "../../lib/utils";
 
-import clsx from "clsx";
-
-import { useState } from "react";
-
-interface NavItem {
-  name: string;
+export interface MorphicNavItem {
+  id: string;
+  label: string;
+  icon?: React.ElementType;
 }
 
-interface MorphicNavbarProps {
-  items?: Record<string, NavItem>;
-  defaultPath?: string;
+export interface MorphicNavbarProps {
+  items: MorphicNavItem[];
+  activeId: string;
+  onSelect: (id: string) => void;
   className?: string;
 }
 
-const DEFAULT_NAV_ITEMS: Record<string, NavItem> = {
-  "/": { name: "home" },
-  "/works": { name: "works" },
-  "/blog": { name: "blog" },
-  "/about": { name: "about" },
-};
-
 export function MorphicNavbar({
-  items = DEFAULT_NAV_ITEMS,
-  defaultPath = "/",
+  items,
+  activeId,
+  onSelect,
   className,
 }: MorphicNavbarProps) {
-  const [activePath, setActivePath] = useState(defaultPath);
-
-  const isActiveLink = (path: string) => {
-    if (path === "/") {
-      return activePath === "/";
-    }
-    return activePath.startsWith(path);
-  };
-
   return (
-    <nav className={clsx("mx-auto max-w-4xl px-4 py-2", className)}>
-      <div className="flex items-center justify-center">
-        <div className="glass flex items-center justify-between overflow-hidden rounded-xl">
-          {Object.entries(items).map(([path, { name }], index, array) => {
-            const isActive = isActiveLink(path);
-            const isFirst = index === 0;
-            const isLast = index === array.length - 1;
-            const prevPath = index > 0 ? array[index - 1][0] : null;
-            const nextPath =
-              index < array.length - 1 ? array[index + 1][0] : null;
+    <nav
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full p-1.5 border border-emerald-500/30 bg-[#042015]/85 backdrop-blur-2xl shadow-xl shadow-emerald-950/50",
+        className
+      )}
+    >
+      {items.map((item) => {
+        const isActive = item.id === activeId;
+        const Icon = item.icon;
 
-            return (
-              <a className={clsx(
-                  "flex items-center justify-center bg-black p-1.5 px-4 text-sm text-white transition-all duration-300 dark:bg-white dark:text-black",
-                  isActive
-                    ? "mx-2 rounded-xl font-semibold text-sm"
-                    : clsx(
-                        (isActiveLink(prevPath || "") || isFirst) &&
-                          "rounded-l-xl",
-                        (isActiveLink(nextPath || "") || isLast) &&
-                          "rounded-r-xl"
-                      )
-                )}
-                href="#"
-                key={path}
-                onClick={() => setActivePath(path)}
-              >
-                {name}
-              </a>
-            );
-          })}
-        </div>
-      </div>
+        return (
+          <button
+            key={item.id}
+            onClick={() => onSelect(item.id)}
+            className={cn(
+              "relative flex items-center gap-2 px-4 py-2 text-xs font-bold transition-colors rounded-full cursor-pointer",
+              isActive
+                ? "text-slate-950"
+                : "text-emerald-100/70 hover:text-white"
+            )}
+          >
+            {isActive && (
+              <motion.div
+                layoutId="morphic-active-pill"
+                className="absolute inset-0 rounded-full bg-gradient-to-r from-emerald-400 to-teal-400 shadow-md shadow-emerald-500/30"
+                transition={{ type: "spring", stiffness: 400, damping: 30 }}
+              />
+            )}
+            <span className="relative z-10 flex items-center gap-1.5">
+              {Icon && <Icon className="w-3.5 h-3.5" />}
+              <span>{item.label}</span>
+            </span>
+          </button>
+        );
+      })}
     </nav>
   );
 }
-
 export default MorphicNavbar;

@@ -91,7 +91,7 @@ export const PremiumProductCard: React.FC<PremiumProductCardProps> = ({
           <span className="truncate">{farmer?.county || listing.county || 'Kiambu'}</span>
         </span>
         <span className="flex items-center gap-1 text-[10px] font-mono shrink-0">
-          <span className="w-2 h-2 rounded-full shadow-sm animate-pulse" style={{ backgroundColor: freshnessColor }} />
+          <span className="w-2 h-2 rounded-full shadow-sm" style={{ backgroundColor: freshnessColor }} />
           {freshnessLabel}
         </span>
       </div>

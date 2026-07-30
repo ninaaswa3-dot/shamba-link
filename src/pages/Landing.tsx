@@ -25,6 +25,8 @@ import { WobbleCard } from '../components/ui/wobble-card';
 import { BorderBeam } from '../components/ui/border-beam';
 import { NeonGradientCard } from '../components/ui/neon-gradient-card';
 import { GlassParticlesContainer } from '../components/ui/glass-particles';
+import { AttractButton } from '../components/kokonutui/attract-button';
+import { MorphicNavbar } from '../components/kokonutui/morphic-navbar';
 
 
 const LIVE_TICKERS = [
@@ -129,9 +131,13 @@ export default function Landing() {
         >
           {/* Live Trade Ticker Pill */}
           <div className="inline-flex items-center space-x-3 bg-emerald-950/80 border border-emerald-500/30 backdrop-blur-2xl rounded-full px-5 py-2.5 mb-8 shadow-xl shadow-emerald-900/30">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            <span className="relative flex h-2.5 w-2.5 items-center justify-center">
+              <motion.span
+                animate={{ scale: [1, 1.3, 1], opacity: [0.7, 1, 0.7] }}
+                transition={{ duration: 2.5, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 shadow-[0_0_8px_#10b981]"
+              />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
             </span>
             <div className="h-5 overflow-hidden text-xs font-semibold text-emerald-200 min-w-[280px] md:min-w-[420px] text-left">
               <AnimatePresence mode="wait">
@@ -158,12 +164,13 @@ export default function Landing() {
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-5 mt-4">
-            <ParticleButton
-              className="px-10 py-5 text-lg font-bold rounded-2xl bg-emerald-500 text-slate-950 hover:bg-emerald-400 shadow-xl shadow-emerald-500/30 transition-all"
+            <AttractButton
+              className="px-10 py-5 text-lg font-bold rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 text-slate-950 shadow-xl shadow-emerald-500/30"
               onClick={() => handleEnterPlatform('farmer')}
             >
-              Enter Mkulima Portal
-            </ParticleButton>
+              <span>Enter Mkulima Portal</span>
+              <ArrowRight className="w-5 h-5" />
+            </AttractButton>
             
             <LiquidButton
               className="px-10 py-5 text-lg font-bold rounded-2xl bg-white/10 text-white border-white/20 hover:bg-white/20 transition-all backdrop-blur-xl"

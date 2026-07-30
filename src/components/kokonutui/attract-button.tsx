@@ -1,118 +1,53 @@
-import React from 'react';
-"use client";
+import React, { useRef, useState } from "react";
+import { motion } from "framer-motion";
+import { cn } from "../../lib/utils";
 
-/**
- * @author: @dorianbaffier
- * @description: Attract Button
- * @version: 1.0.0
- * @date: 2025-06-26
- * @license: MIT
- * @website: https://kokonutui.com
- * @github: https://github.com/kokonut-labs/kokonutui
- */
-
-import { Magnet } from "lucide-react";
-import { motion, useAnimation } from "motion/react";
-import { useCallback, useEffect, useState } from "react";
-
-import { cn } from "@/lib/utils";
-
-interface AttractButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  particleCount?: number;
-  attractRadius?: number;
+export interface AttractButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  children: React.ReactNode;
+  className?: string;
+  strength?: number;
 }
 
-interface Particle {
-  id: number;
-  x: number;
-  y: number;
-}
-
-export default function AttractButton({
+export function AttractButton({
+  children,
   className,
-  particleCount = 12,
-  attractRadius = 50,
+  strength = 30,
+  onClick,
   ...props
 }: AttractButtonProps) {
-  const [isAttracting, setIsAttracting] = useState(false);
-  const [particles, setParticles] = useState<Particle[]>([]);
-  const particlesControl = useAnimation();
+  const ref = useRef<HTMLButtonElement>(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
 
-  useEffect(() => {
-    const newParticles = Array.from({ length: particleCount }, (_, i) => ({
-      id: i,
-      x: Math.random() * 360 - 180,
-      y: Math.random() * 360 - 180,
-    }));
-    setParticles(newParticles);
-  }, [particleCount]);
+  const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!ref.current) return;
+    const { left, top, width, height } = ref.current.getBoundingClientRect();
+    const x = (e.clientX - (left + width / 2)) / (width / strength);
+    const y = (e.clientY - (top + height / 2)) / (height / strength);
+    setPosition({ x, y });
+  };
 
-  const handleInteractionStart = useCallback(async () => {
-    setIsAttracting(true);
-    await particlesControl.start({
-      x: 0,
-      y: 0,
-      transition: {
-        type: "spring",
-        stiffness: 50,
-        damping: 10,
-      },
-    });
-  }, [particlesControl]);
-
-  const handleInteractionEnd = useCallback(async () => {
-    setIsAttracting(false);
-    await particlesControl.start((i) => ({
-      x: particles[i].x,
-      y: particles[i].y,
-      transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 15,
-      },
-    }));
-  }, [particlesControl, particles]);
+  const handleMouseLeave = () => {
+    setPosition({ x: 0, y: 0 });
+  };
 
   return (
-    <button className={cn(
-        "relative min-w-40 touch-none",
-        "bg-violet-100 dark:bg-violet-900",
-        "hover:bg-violet-200 dark:hover:bg-violet-800",
-        "text-violet-600 dark:text-violet-300",
-        "border border-violet-300 dark:border-violet-700",
-        "transition-all duration-300",
+    <motion.button
+      ref={ref}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      animate={{ x: position.x, y: position.y }}
+      transition={{ type: "spring", stiffness: 350, damping: 20 }}
+      whileHover={{ scale: 1.03 }}
+      whileTap={{ scale: 0.96 }}
+      onClick={onClick}
+      className={cn(
+        "relative inline-flex items-center justify-center rounded-2xl px-6 py-3 font-bold text-sm transition-colors cursor-pointer border border-emerald-400/40 bg-gradient-to-r from-emerald-500 to-teal-600 text-slate-950 shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40",
         className
       )}
-      onMouseEnter={handleInteractionStart}
-      onMouseLeave={handleInteractionEnd}
-      onTouchEnd={handleInteractionEnd}
-      onTouchStart={handleInteractionStart}
       {...props}
     >
-      {particles.map((_, index) => (
-        <motion.div
-          animate={particlesControl}
-          className={cn(
-            "absolute h-1.5 w-1.5 rounded-full",
-            "bg-violet-400 dark:bg-violet-300",
-            "transition-opacity duration-300",
-            isAttracting ? "opacity-100" : "opacity-40"
-          )}
-          custom={index}
-          initial={{ x: particles[index].x, y: particles[index].y }}
-          key={index}
-        />
-      ))}
-      <span className="relative flex w-full items-center justify-center gap-2">
-        <Magnet
-          className={cn(
-            "h-4 w-4 transition-transform duration-300",
-            isAttracting && "scale-110"
-          )}
-        />
-        {isAttracting ? "Attracting" : "Hover me"}
-      </span>
-    </button>
+      <span className="relative z-10 flex items-center gap-2">{children}</span>
+    </motion.button>
   );
 }
+export default AttractButton;

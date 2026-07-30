@@ -511,13 +511,32 @@ button, input, select, a {
   box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.35);
 }
 
-@keyframes glow-pulse {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.02); }
+@keyframes specular-shimmer {
+  0% { transform: translateX(-100%) rotate(25deg); }
+  100% { transform: translateX(200%) rotate(25deg); }
 }
 
-.animated-glow {
-  animation: glow-pulse 4s ease-in-out infinite;
+.specular-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.specular-shimmer::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 100%
+  );
+  transform: rotate(25deg);
+  pointer-events: none;
+  animation: specular-shimmer 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 @keyframes scrollTicker {
